@@ -12,7 +12,7 @@
     { lang: 'Bahasa Jepang', flag: '日', blurb: 'Untuk kerja, magang, dan kuliah di Jepang. Huruf kana, percakapan kerja, dan budaya.',
       books: [
         { code: 'jp1', title: 'Bahasa Jepang Dasar', level: 'setara N5–N4', ready: true },
-        { code: 'jp2', title: 'Bahasa Jepang Menengah', level: 'setara N3', ready: false },
+        { code: 'jp2', title: 'Bahasa Jepang Menengah', level: 'setara N3', ready: true },
         { code: 'jp3', title: 'Bahasa Jepang Lanjut', level: 'setara N2', ready: false }
       ] },
     { lang: 'Bahasa Korea', flag: '한', blurb: 'Untuk EPS-TOPIK, kerja, dan kuliah di Korea.', books: [] },
@@ -426,11 +426,11 @@
       var rec, why;
       if (lv[1][0] < 4) { rec = 'Bahasa Jepang Dasar'; why = 'Mulai dari awal: huruf hiragana dan katakana, salam, dan kalimat pertama. Buku Dasar dibuat untuk Anda.'; }
       else if (lv[2][0] < 4) { rec = 'Bahasa Jepang Dasar'; why = 'Dasar Anda sudah ada. Buku Dasar akan merapikan tata bahasa N5–N4 (bentuk -te, bentuk biasa, ～たら) yang belum kuat.'; }
-      else if (lv[3][0] < 2) { rec = 'Bahasa Jepang Menengah'; why = 'Anda sudah menguasai level N4. Lanjutkan ke buku Menengah (setara N3). Sambil menunggu, Unit 5–6 buku Dasar bagus untuk mengulang.'; }
+      else if (lv[3][0] < 2) { rec = 'Bahasa Jepang Menengah'; why = 'Anda sudah menguasai level N4. Lanjutkan ke buku Menengah (setara N3).'; }
       else { rec = 'Bahasa Jepang Lanjut'; why = 'Kemampuan Anda sudah di atas N3. Buku Lanjut (setara N2) cocok untuk Anda.'; }
       var res = document.getElementById('res');
       res.innerHTML = '<div class="card result mt"><p class="small">Nilai Anda: ' + score + ' / ' + TEST.length + '</p><p style="margin:0">Buku yang cocok:</p><div class="lvl">' + rec + '</div><p>' + why + '</p>' +
-        (rec === 'Bahasa Jepang Dasar' ? '<a class="btn" href="#jp1/1">Coba Pelajaran 1 gratis</a> ' : '<p class="small">Buku ini segera terbit. DM <b>@salahgrammar</b> untuk masuk daftar tunggu.</p>') +
+        (function () { var c = { 'Bahasa Jepang Dasar': 'jp1', 'Bahasa Jepang Menengah': 'jp2', 'Bahasa Jepang Lanjut': 'jp3' }[rec], bi = bookInfo(c); return bi && bi.ready ? '<a class="btn" href="#' + c + '/1">Coba Pelajaran 1 gratis</a> ' : '<p class="small">Buku ini segera terbit. DM <b>@salahgrammar</b> untuk masuk daftar tunggu.</p>'; })() +
         '<a class="btn ghost" href="' + SHOP + '" target="_blank" rel="noopener">Lihat buku</a><p class="small mt">Ingin lebih cepat? Belajar dengan buku sambil ikut kelas privat salahgrammar. DM Instagram @xspacebali atau TikTok @salahgrammar.</p></div>';
       res.scrollIntoView({ behavior: 'smooth' });
     };
