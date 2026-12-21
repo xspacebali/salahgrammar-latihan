@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   // ---------- settings ----------
-  var API = '';   // Apps Script web-app URL (server/SETUP.md step 4). Empty = only the free sample works.
+  var API = 'https://script.google.com/macros/s/AKfycbxyNbUS8EIW5HF_aCIhpeW7yPj-51KRi4984FAI_4TF8sSe7sEmViCz4RBMZnzvPW0Z/exec';   // Apps Script web-app URL (server/SETUP.md step 4). Empty = only the free sample works.
   try { if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) API = localStorage.getItem('sg_api_dev') || API; } catch (e) {}
   var SHOP = 'https://salahgrammar.bahasalittleproject.com/';   // where the books are sold
   var PASS = 70;  // % needed to mark a lesson as done
