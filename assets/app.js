@@ -13,7 +13,7 @@
       books: [
         { code: 'jp1', title: 'Bahasa Jepang Dasar', level: 'setara N5–N4', ready: true },
         { code: 'jp2', title: 'Bahasa Jepang Menengah', level: 'setara N3', ready: true },
-        { code: 'jp3', title: 'Bahasa Jepang Lanjut', level: 'setara N2', ready: false }
+        { code: 'jp3', title: 'Bahasa Jepang Lanjut', level: 'setara N2', ready: true }
       ] },
     { lang: 'Bahasa Korea', flag: '한', blurb: 'Untuk EPS-TOPIK, kerja, dan kuliah di Korea.', books: [] },
     { lang: 'Bahasa Inggris', flag: 'En', blurb: 'TOEFL, IELTS, dan bahasa Inggris sehari-hari.', books: [] }
