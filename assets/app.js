@@ -197,7 +197,7 @@
       h += '<div class="mine lang-' + L.k + '"><span class="flag">' + esc(L.flag) + '</span><div class="grow"><b>' + esc(b.title) + '</b><small>' + dc + ' dari 60 pelajaran selesai</small><div class="bar"><i style="width:' + Math.round(dc / .6) + '%"></i></div></div><a class="btn" href="#' + b.code + '/' + n + '">' + (dc ? 'Lanjut' : 'Mulai') + ' pelajaran ' + n + '</a></div>';
     }); });
     Object.keys(EN).forEach(function (c) { if (access(c)) h += '<div class="mine lang-en"><span class="flag">En</span><div class="grow"><b>' + esc(EN[c].t) + '</b><small>Program Belajar Mandiri</small></div><a class="btn" href="#' + c + '">Buka</a></div>'; });
-    return h ? '<h2 class="sec first">Milik Anda</h2>' + h : '';
+    return h ? '<h2 class="sec first">Milik kamu</h2>' + h : '';
   }
 
   // ---------- pages ----------
@@ -211,9 +211,9 @@
 
   function codePage() {
     document.title = 'Masukkan kode akses · salahgrammar';
-    app.innerHTML = '<div class="panel"><h2>Masukkan kode akses</h2><p class="small">Contoh: JP1-AB12-CD34 atau IE1-AB12-CD34. Kode ada di email pembelian Anda.</p>' +
+    app.innerHTML = '<div class="panel"><h2>Masukkan kode akses</h2><p class="small">Contoh: JP1-AB12-CD34 atau IE1-AB12-CD34. Kode ada di email pembelian kamu.</p>' +
       '<form class="field" id="f"><input id="c" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="JP1-XXXX-XXXX" aria-label="Kode akses"><button class="btn blue">Buka</button></form>' +
-      '<div id="m"></div><p class="small mt">Satu kode berlaku untuk 2 perangkat. Masa aktifnya dihitung sejak kode pertama dipakai: 30 hari (kode yang dibeli sebelum 22 Desember 2026: sesuai masa akses di email Anda). Jangan pakai mode penyamaran (incognito), supaya perangkat Anda tetap dikenali.</p></div>';
+      '<div id="m"></div><p class="small mt">Satu kode berlaku untuk 2 perangkat. Masa aktifnya dihitung sejak kode pertama dipakai: 30 hari (kode yang dibeli sebelum 22 Desember 2026: sesuai masa akses di email kamu). Jangan pakai mode penyamaran (incognito), supaya perangkat kamu tetap dikenali.</p></div>';
     var f = document.getElementById('f'), m = document.getElementById('m');
     f.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -230,10 +230,10 @@
           return;
         }
         var t = { invalid: 'Kode tidak ditemukan. Periksa lagi huruf dan angkanya.', disabled: 'Kode ini sudah dinonaktifkan. Hubungi kami lewat DM.',
-          devices: 'Kode ini sudah dipakai di 2 perangkat. Kalau Anda ganti HP, DM kami untuk mereset kode.', expired: 'Masa akses kode ini sudah habis. Beli lagi di Lynk untuk mendapat kode baru.',
+          devices: 'Kode ini sudah dipakai di 2 perangkat. Kalau kamu ganti HP, DM kami untuk mereset kode.', expired: 'Masa akses kode ini sudah habis. Beli lagi di Lynk untuk mendapat kode baru.',
           noserver: 'Server latihan belum aktif. Coba lagi nanti.' }[r.error] || 'Ada gangguan. Coba lagi sebentar lagi.';
         m.innerHTML = '<p class="msg err">' + t + '</p>';
-      }).catch(function () { m.innerHTML = '<p class="msg err">Tidak bisa terhubung. Periksa internet Anda lalu coba lagi.</p>'; });
+      }).catch(function () { m.innerHTML = '<p class="msg err">Tidak bisa terhubung. Periksa internet kamu lalu coba lagi.</p>'; });
     });
   }
 
@@ -285,7 +285,8 @@
   function buyUrl(code) { return (window.SG_BUY || {})[code] || '#'; }
   function previewBlock(code, B) {
     var free = B.lessons.map(function (L) { return L.n; });
-    return '<div class="prev"><div class="pages"><img src="' + BASE + 'sampel/' + code + '-1.jpg" alt="Isi buku Pelajaran 1 di HP" loading="lazy"><img src="' + BASE + 'sampel/' + code + '-2.jpg" alt="Latihan Pelajaran 1 di HP" loading="lazy"></div><div><h3>Lihat dulu isinya</h3><p>Tampilan buku dan latihannya di HP, contoh audio, dan dua pelajaran gratis.</p><audio controls preload="none" src="' + BASE + 'sampel/' + code + '.mp3"></audio><div class="ans mt"><a class="btn" href="#' + code + '/' + free[0] + '">Coba Pelajaran 1 gratis</a><a class="btn ghost" href="' + buyUrl(code) + '" target="_blank" rel="noopener">Beli akses 1 bulan</a></div></div></div>';
+    var ken = code[2] === '1' && window.SG_KENALAN && SG_KENALAN.has(code.slice(0, 2));
+    return '<div class="prev"><div class="pages"><img src="' + BASE + 'sampel/' + code + '-1.jpg?v=2" alt="Tampilan pelajaran di HP" loading="lazy"><img src="' + BASE + 'sampel/' + code + '-2.jpg?v=2" alt="Tampilan latihan di HP" loading="lazy"></div><div><h3>Coba dulu, gratis</h3><p>' + (ken ? 'Mulai dari kenalan dengan bahasanya, lalu ambil dua pelajaran penuh.' : 'Ambil dua pelajaran penuh.') + ' Setiap pelajaran berjalan selangkah demi selangkah: dengar ceritanya, kenali katanya, pahami polanya, ucapkan, lalu latihan.</p><audio controls preload="none" src="' + BASE + 'sampel/' + code + '.mp3"></audio><div class="ans mt"><a class="btn" href="#' + code + '/' + (ken ? 0 : free[0]) + '">Mulai gratis</a><a class="btn ghost" href="' + buyUrl(code) + '" target="_blank" rel="noopener">Beli akses 1 bulan</a></div></div></div>';
   }
   function bookPage(code) {
     var info = bookInfo(code);
@@ -297,8 +298,10 @@
       var outline = B.outline || B.lessons.map(function (L) { return { n: L.n, title: L.title, unit: L.unit }; });
       var open = {}; B.lessons.forEach(function (L) { open[L.n] = 1; });
       var p = prog(code), dc = doneCount(code, total), unit = 0, html = '';
+      var ken = code[2] === '1' && window.SG_KENALAN && SG_KENALAN.has(code.slice(0, 2));
+      if (ken) html += '<a class="kstart" href="#' + code + '/0"><span class="num">1</span><span><b>Mulai di sini: kenalan dengan ' + esc(langOf(code).lang.replace('Bahasa', 'bahasa')) + '</b><small>5 menit, gratis: seperti apa bahasanya, kata yang sudah kamu tahu, dan bunyi kuncinya</small></span></a>'.replace('<span class="num">1</span>', '<span class="num">' + ICON + '</span>');
       outline.forEach(function (L) {
-        if (L.unit !== unit) { unit = L.unit; html += (html ? '</div>' : '') + '<div class="unit"><span>Unit ' + unit + '</span>' + esc(unitName(code, unit)) + '</div><div class="lessons">'; }
+        if (L.unit !== unit) { unit = L.unit; html += (unit > 1 ? '</div>' : '') + '<div class="unit"><span>Unit ' + unit + '</span>' + esc(unitName(code, unit)) + '</div><div class="lessons">'; }
         var sc = p[L.n] || 0, cls = 'lesson' + (sc >= PASS ? ' done' : '') + (open[L.n] ? '' : ' locked');
         html += '<a class="' + cls + '" href="#' + code + '/' + L.n + '"><span class="num">' + (sc >= PASS ? '✓' : L.n) + '</span><span class="t"><b>' + esc(L.title) + '</b><small>' + (open[L.n] ? (sc ? 'Nilai terbaik ' + sc + '%' : 'Belum dikerjakan') : 'Perlu kode akses') + '</small></span></a>';
       });
@@ -314,38 +317,147 @@
     }).catch(function () { app.innerHTML = '<p class="msg err">Tidak bisa memuat buku. Coba muat ulang halaman.</p>'; });
   }
 
+  // ---------- lesson as one guided path (22 Dec 2026): one step per screen, one "Lanjut" button; the old tabs are extras at the end ----------
+  var OLDTAB = { buku: 0, kosakata: 'kata', percakapan: 'cerita', latihan: 'latihan' };
+  function flowTo(code, n) { return lsGet('sg_step_' + code, {})[n] || 0; }
+  function flowSave(code, n, i) { var s = lsGet('sg_step_' + code, {}); s[n] = i; lsSet('sg_step_' + code, s); }
+  /** o: {code, n, crumb, h1, sub, toggles, steps:[{t,r(pane)}], start, end:{label, href}} */
+  function flow(o) {
+    var N = o.steps.length;
+    app.innerHTML = '<div class="fl"><div class="fl-top"><div class="fl-r"><a class="crumb" href="' + o.crumb[0] + '">← ' + esc(o.crumb[1]) + '</a>' + (o.toggles || '') + '</div><div class="fl-p" role="group" aria-label="Langkah pelajaran">' + o.steps.map(function (s, i) { return '<button type="button" data-i="' + i + '" aria-label="Langkah ' + (i + 1) + ': ' + esc(s.t) + '"><i></i></button>'; }).join('') + '</div><p class="fl-n" id="fln"></p></div>' +
+      (o.h1 ? '<div class="lhead"><h1>' + o.h1 + '</h1>' + (o.sub ? '<p class="small" style="margin:0">' + o.sub + '</p>' : '') + '</div>' : '') + '<div id="pane"></div><div class="fl-nav"><button class="btn ghost" id="fb" type="button">Kembali</button><span id="fx"></span></div></div>';
+    var pane = document.getElementById('pane'), btns = [].slice.call(app.querySelectorAll('.fl-p button')), head = app.querySelector('.lhead');
+    function go(i, first) {
+      player.pause(); queue = []; if (rec) rec.stop(); clearInterval(wkTimer);
+      var s = o.steps[i]; btns.forEach(function (b, k) { b.className = k < i ? 'ok' : k === i ? 'on' : ''; if (k === i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+      document.getElementById('fln').innerHTML = 'Langkah ' + (i + 1) + ' dari ' + N + ': <b>' + esc(s.t) + '</b>';
+      if (head) head.classList.toggle('hide', i > 0);
+      pane.innerHTML = ''; pane.removeAttribute('data-one'); s.r(pane, i);
+      var b = document.getElementById('fb'), x = document.getElementById('fx'); b.style.visibility = i ? '' : 'hidden'; b.onclick = function () { go(i - 1); };
+      if (i < N - 1) { x.innerHTML = '<button class="btn" type="button">Lanjut<span class="lb">: ' + esc(o.steps[i + 1].t) + '</span>\u00a0→</button>'; x.firstChild.onclick = function () { go(i + 1); }; }
+      else x.innerHTML = o.end ? '<a class="btn" href="' + o.end.href + '">' + esc(o.end.label) + ' →</a>' : '';
+      if (o.n) flowSave(o.code, o.n, i === N - 1 ? 0 : i);
+      if (!first) window.scrollTo(0, 0);
+    }
+    btns.forEach(function (b) { b.onclick = function () { go(+b.dataset.i); }; });
+    go(Math.min(o.start || 0, N - 1), true);
+  }
+  /** shows the questions in root one at a time; the next one opens after the answer */
+  function oneByOne(root, doneMsg, onEnd) {
+    var q = [].slice.call(root.querySelectorAll('.q')), i = 0; if (!q.length) return;
+    root.classList.add('one');
+    var bar = el('<div class="one-b"><span></span><button class="btn blue sm" type="button">Soal berikutnya</button></div>'); (root.querySelector('.score') ? root.insertBefore(bar, root.querySelector('.score')) : root.appendChild(bar));
+    var nx = bar.querySelector('button'), sp = bar.querySelector('span');
+    function draw() {
+      q.forEach(function (x, k) { x.classList.toggle('cur', k === i); var b = x.closest('.ex'); if (b && b !== root && k === i) { [].forEach.call(root.querySelectorAll('.ex.cur'), function (y) { y.classList.remove('cur'); }); b.classList.add('cur'); } });
+      sp.textContent = 'Soal ' + (i + 1) + ' dari ' + q.length; nx.classList.add('hide');
+      if (q[i].dataset.done) answered();
+    }
+    function answered() {
+      if (i < q.length - 1) { nx.classList.remove('hide'); return; }
+      sp.innerHTML = doneMsg || ''; nx.classList.add('hide'); root.classList.add('end'); if (onEnd) onEnd();
+    }
+    q.forEach(function (x, k) { new MutationObserver(function () { if (k === i && x.dataset.done) answered(); }).observe(x, { attributes: true, attributeFilter: ['data-done'] }); });
+    nx.onclick = function () { i++; draw(); };
+    draw();
+  }
+  function quiz1(box, items, msg, onEnd) { quiz(box, items); oneByOne(box, msg, onEnd); }
+
+  function openerPage(code) {
+    var k = code.slice(0, 2), LG = langOf(code); if (!LG || !window.SG_KENALAN || !SG_KENALAN.has(k)) return go1();
+    function go1() { location.replace('#' + code + '/1'); }
+    lsSet('sg_ken_' + k, 1); document.title = 'Kenalan dengan ' + LG.lang + ' · salahgrammar';
+    flow({ code: code, crumb: ['#' + code, LG.books[+code[2] - 1].title], h1: 'Kenalan dengan ' + esc(LG.lang.replace('Bahasa', 'bahasa')), sub: 'Lima langkah singkat sebelum pelajaran pertama. Gratis.',
+      steps: SG_KENALAN.steps(k, { esc: esc, icon: ICON, shuffle: shuffle, btn: playBtn, play: function (b, a) { queue = []; play(b, a); }, quiz: quiz1 }), end: { label: 'Mulai Pelajaran 1', href: '#' + code + '/1' } });
+  }
+
   function lessonPage(code, n, tab) {
+    if (n === 0) return openerPage(code);
+    if (n === 1 && code[2] === '1' && !tab && window.SG_KENALAN && SG_KENALAN.has(code.slice(0, 2)) && !lsGet('sg_ken_' + code.slice(0, 2), 0) && !prog(code)[1]) { location.replace('#' + code + '/0'); return; }
     app.innerHTML = '<p class="small">Memuat…</p>';
     loadBook(code).then(function (B) {
       var L = null; B.lessons.forEach(function (x) { if (x.n === n) L = x; });
-      if (!L) {
-        app.innerHTML = '<div class="panel"><h2>Pelajaran ' + n + ' terkunci</h2><p>Pelajaran ini bisa dibuka dengan kode akses <b>' + esc(B.title) + '</b>.</p><a class="btn blue" href="#kode">Masukkan kode</a> <a class="btn ghost" href="' + buyUrl(code) + '" target="_blank" rel="noopener">Beli akses 1 bulan</a><p class="mt"><a href="#' + code + '">← Kembali ke daftar pelajaran</a></p></div>';
-        return;
-      }
+      if (!L) return lockedPage(code, n, B);
       document.title = 'Pelajaran ' + n + ': ' + L.title + ' · ' + B.title;
-      var tabs = [['buku', 'Buku'], ['kosakata', 'Kosakata'], ['percakapan', 'Percakapan'], ['latihan', 'Latihan'], ['listening', 'Listening'], ['speaking', 'Speaking'], ['workout', 'Workout']];
-      if (!isFr(code)) tabs.splice(6, 0, ['menulis', 'Menulis']);
-      app.innerHTML = '<div class="lhead"><a class="crumb" href="#' + code + '">← ' + esc(B.title) + '</a><p class="ey">Unit ' + L.unit + (unitName(code, L.unit) ? ' · ' + esc(unitName(code, L.unit)) : '') + '</p><h1>' + n + '. ' + esc(L.title) + '</h1><p class="small" style="margin:0">' + esc(L.gram || '') + '</p></div>' +
-        '<div class="toggles"><label' + (isFr(code) ? ' style="display:none"' : '') + '><input type="checkbox" id="tf"' + (pref.furi ? ' checked' : '') + '> Furigana</label><label><input type="checkbox" id="tr"' + (pref.rom ? ' checked' : '') + '> ' + (isFr(code) ? 'Cara baca + IPA' : 'Romaji + cara baca') + '</label></div>' +
-        '<div class="tabs" role="tablist">' + tabs.map(function (t, i) { return '<button role="tab" data-t="' + t[0] + '"' + (i ? '' : ' class="on"') + '>' + t[1] + '</button>'; }).join('') + '</div><div id="pane"></div>' +
-        '<div class="center mt" id="nav"></div>';
-      document.getElementById('tf').onchange = function () { pref.furi = this.checked; lsSet('sg_pref', pref); applyPref(); };
-      document.getElementById('tr').onchange = function () { pref.rom = this.checked; lsSet('sg_pref', pref); applyPref(); };
-      var pane = document.getElementById('pane');
-      function show(t) {
-        player.pause(); queue = [];
-        [].forEach.call(document.querySelectorAll('.tabs button'), function (b) { b.classList.toggle('on', b.dataset.t === t); });
-        if (rec) rec.stop(); clearInterval(wkTimer);
-        ({ buku: bookTab, kosakata: vocabTab, percakapan: dialogTab, latihan: exTab, menulis: writeTab, listening: listenTab, speaking: speakTab, workout: function (p, c, l) { workout(p, c, [l], 'pelajaran ' + l.n, wkKey(c, l.n)); } })[t](pane, code, L, B);
-        window.scrollTo(0, Math.min(window.scrollY, 160));
+      var EX = { buku: ['Pelajaran ini dalam satu halaman', bookTab], kartu: ['Kartu kata', flash], listening: ['Listening dan dikte', listenTab], speaking: ['Speaking dan main peran', speakTab], workout: ['Workout 90 detik', function (p, c, l) { workout(p, c, [l], 'pelajaran ' + l.n, wkKey(c, l.n)); }] };
+      if (!isFr(code)) EX.menulis = ['Menulis huruf', writeTab];
+      var tg = '<div class="toggles">' + (isFr(code) ? '' : '<label><input type="checkbox" id="tf"' + (pref.furi ? ' checked' : '') + '> Furigana</label>') + '<label><input type="checkbox" id="tr"' + (pref.rom ? ' checked' : '') + '> Cara baca</label></div>';
+      function wireTg() {
+        var f = document.getElementById('tf'), r = document.getElementById('tr');
+        if (f) f.onchange = function () { pref.furi = this.checked; lsSet('sg_pref', pref); applyPref(); };
+        if (r) r.onchange = function () { pref.rom = this.checked; lsSet('sg_pref', pref); applyPref(); };
       }
-      [].forEach.call(document.querySelectorAll('.tabs button'), function (b) { b.onclick = function () { show(b.dataset.t); }; });
-      show(tabs.some(function (t) { return t[0] === tab; }) ? tab : 'buku');
-      var nav = '';
-      if (n > 1) nav += '<a class="btn ghost sm" href="#' + code + '/' + (n - 1) + '">← Pelajaran ' + (n - 1) + '</a> ';
-      if (n < (B.total || B.lessons.length)) nav += '<a class="btn sm" href="#' + code + '/' + (n + 1) + '">Pelajaran ' + (n + 1) + ' →</a>';
-      document.getElementById('nav').innerHTML = nav;
+      if (EX[tab]) {
+        app.innerHTML = '<div class="fl-r"><a class="crumb" href="#' + code + '/' + n + '">← Pelajaran ' + n + '</a>' + tg + '</div><div class="lhead"><h1>' + EX[tab][0] + '</h1><p class="small" style="margin:0">Pelajaran ' + n + ': ' + esc(L.title) + '</p></div><div id="pane"></div>';
+        wireTg(); EX[tab][1](document.getElementById('pane'), code, L, B); return;
+      }
+      var steps = lessonSteps(code, L, B, EX), at = steps.map(function (s) { return s.k; }).indexOf(OLDTAB[tab]);
+      flow({ code: code, n: n, crumb: ['#' + code, B.title], toggles: tg, h1: n + '. ' + esc(L.title), sub: unitName(code, L.unit) ? 'Unit ' + L.unit + ': ' + esc(unitName(code, L.unit)) : '', steps: steps, start: at >= 0 ? at : flowTo(code, n), end: nextLink(code, n, B) });
+      wireTg();
     }).catch(function () { app.innerHTML = '<p class="msg err">Tidak bisa memuat pelajaran.</p>'; });
+  }
+  function nextLink(code, n, B) {
+    var total = B.total || B.lessons.length; if (n >= total) return { label: 'Kembali ke daftar pelajaran', href: '#' + code };
+    var has = B.lessons.some(function (l) { return l.n === n + 1; });
+    return has ? { label: 'Pelajaran ' + (n + 1), href: '#' + code + '/' + (n + 1) } : { label: 'Lihat semua pelajaran', href: '#' + code };
+  }
+  function lockedPage(code, n, B) {
+    var o = (B.outline || []).filter(function (x) { return x.n === n; })[0];
+    app.innerHTML = '<a class="crumb" href="#' + code + '">← ' + esc(B.title) + '</a><div class="fc"><h2>Pelajaran ' + n + (o ? ': ' + esc(o.title) : '') + '</h2><p>Pelajaran ini terbuka dengan kode akses <b>' + esc(B.title) + '</b>: ' + (B.total || 60) + ' pelajaran selama 30 hari, plus PDF bukunya.</p><div class="ans"><a class="btn" href="' + buyUrl(code) + '" target="_blank" rel="noopener">Beli akses 1 bulan, Rp 110.000</a><a class="btn ghost" href="#kode">Saya punya kode</a></div></div>';
+  }
+  /** book blocks of the given kinds */
+  function blocks(L, f) { return (L.book || []).filter(f).map(function (b) { return b[1] || ''; }).join(''); }
+  /** long grammar text -> short cards: a new card starts at every paragraph that begins with a bold heading */
+  function cards(html) {
+    var t = document.createElement('div'); t.innerHTML = html; var out = [], cur = null;
+    [].slice.call(t.childNodes).forEach(function (e) {
+      if (e.nodeType === 3 && !e.textContent.trim()) return;
+      if (/^H\d$/.test(e.nodeName) && !out.length && !cur && /tata bahasa/i.test(e.textContent)) return;
+      var head = e.nodeName === 'P' && e.firstChild && (e.firstChild.nodeName === 'STRONG' || (e.firstChild.nodeType === 3 && !e.firstChild.textContent.trim() && e.firstChild.nextSibling && e.firstChild.nextSibling.nodeName === 'STRONG'));
+      if (!cur || head || /^H\d$/.test(e.nodeName)) { cur = document.createElement('div'); out.push(cur); }
+      cur.appendChild(e);
+    });
+    return out.map(function (c) { return '<div class="fc read">' + c.innerHTML + '</div>'; }).join('');
+  }
+  function lessonSteps(code, L, B, EX) {
+    var dl = (L.dialogue || []), ids = dl.map(function (d) { return d.a; }).filter(Boolean), scene = dl.filter(function (d) { return d.scene; })[0], mean = function (x) { return esc(x.id); };
+    var goal = blocks(L, function (b) { return b[0] === 'goal'; }).replace(/<b>\s*Tujuan:?\s*<\/b>:?\s*/i, '');
+    var steps = [];
+    steps.push({ k: 'cerita', t: 'Ceritanya', r: function (p) {
+      p.innerHTML = '<div class="fc go"><h2>Yang akan kamu bisa</h2>' + goal + '</div><div class="fc"><h2>Dengar dulu percakapannya</h2>' + (scene ? '<p>' + scene.scene + '</p>' : '') + '<p class="small">Belum paham semuanya itu wajar. Ikuti artinya di bawah setiap kalimat, lalu dengarkan sekali lagi.</p><button class="btn" id="pa">' + ICON + ' Putar percakapan</button><div class="dlg chat mt">' + dlgHtml(code, dl.filter(function (d) { return d !== scene; })) + '</div></div>';
+      document.getElementById('pa').onclick = function () { playAll(code, ids, p); };
+    } });
+    if ((L.kana || []).length) steps.push({ k: 'bunyi', t: isFr(code) ? 'Bunyinya' : 'Hurufnya', r: function (p) {
+      p.innerHTML = '<div class="fc"><h2>' + (isFr(code) ? 'Bunyi di pelajaran ini' : 'Huruf di pelajaran ini') + '</h2><p>Putar satu per satu, lalu tirukan dengan suara keras.</p><div class="kgrid">' + L.kana.map(function (k) { return '<div class="vrow">' + playBtn(code, k.a) + '<div><div class="w jp">' + esc(k.k) + '</div><div class="rom">' + esc(k.r) + '</div></div></div>'; }).join('') + '</div>' + (isFr(code) ? '' : '<p class="mt"><a class="btn ghost sm" href="#' + code + '/' + L.n + '/menulis">Latihan menulis huruf ini</a></p>') + '</div>' + blocks(L, function (b) { return b[0] === 'tip' && /class="box pron/.test(b[1]); }).replace(/^/, '<div class="read bare">') + '</div>' +
+        (L.kana.length > 2 ? '<div class="fc"><h3>Cek telinga</h3><div id="q"></div></div>' : '');
+      if (L.kana.length > 2) quiz1(p.querySelector('#q'), shuffle(L.kana).slice(0, 3).map(function (k) { var c = choices(L.kana, k, function (y) { return '<span class="jp">' + esc(y.k) + '</span>' + (isFr(code) && y.r.indexOf(' · ') > 0 ? ' <small>' + esc(y.r.split(' · ').pop()) + '</small>' : ''); }, 3); return { stem: playBtn(code, k.a, 'Putar soal') + '<span>Yang mana?</span>', opts: c.opts, ans: c.ans, show: esc(k.r) }; }), 'Bagus, telingamu mulai terbiasa.');
+    } });
+    steps.push({ k: 'kata', t: 'Kata barunya', r: function (p) {
+      var V = L.vocab, sz = V.length > 12 ? 5 : 4, G = [], i = 0; for (var a = 0; a < V.length; a += sz) G.push(V.slice(a, a + sz)); if (G.length > 1 && G[G.length - 1].length < 3) { var z = G.pop(); G[G.length - 1] = G[G.length - 1].concat(z); }
+      (function draw() {
+        var g = G[i]; p.innerHTML = '<div class="fc"><h2>' + V.length + ' kata, dibagi ' + G.length + ' kelompok kecil</h2><p class="small">Kelompok ' + (i + 1) + ' dari ' + G.length + '. Putar, tirukan, lalu cek.</p><div class="vlist">' + g.map(function (v) { return vrow(code, v); }).join('') + '</div><p class="mt"><button class="btn ghost sm" id="pg">Putar semua</button></p></div><div class="fc"><h3>Masih ingat?</h3><div id="q"></div></div>';
+        p.querySelector('#pg').onclick = function () { playAll(code, g.map(function (v) { return v.a; }), p); };
+        quiz1(p.querySelector('#q'), shuffle(g).slice(0, 3).map(function (v, j) { var w = j === 1, c = choices(g, v, w ? function (y) { return '<span class="jp">' + y.jp + '</span>'; } : mean, 3); return { stem: w ? '<span>Mana yang berarti "' + esc(v.id) + '"?</span>' : playBtn(code, v.a, 'Putar soal') + '<span>Apa artinya?</span>', opts: c.opts, ans: c.ans, show: '<span class="jp">' + v.jp + '</span> = ' + esc(v.id) }; }),
+          i < G.length - 1 ? '<button class="btn blue sm" id="ng" type="button">Kelompok berikutnya</button>' : 'Semua ' + V.length + ' kata sudah kamu kenal. Lanjut ke langkah berikutnya.', function () { var b = p.querySelector('#ng'); if (b) b.onclick = function () { i++; draw(); window.scrollTo(0, 0); }; });
+      })();
+    } });
+    steps.push({ k: 'pola', t: 'Polanya', r: function (p) {
+      p.innerHTML = cards(blocks(L, function (b) { return b[0] === 'grammar'; })) + blocks(L, function (b) { return b[0] === 'compare'; }).replace(/^/, '<div class="fc read">') + '</div>' +
+        '<div class="fc"><h2>Pola itu dalam kalimat</h2><div class="dlg">' + L.examples.map(function (x) { return exRow(code, x); }).join('') + '</div></div><div class="read bare">' + blocks(L, function (b) { return b[0] === 'salah'; }) + '</div><div class="fc"><h3>Cek paham</h3><div id="q"></div></div>';
+      quiz1(p.querySelector('#q'), shuffle(L.examples).slice(0, 3).map(function (x) { var c = choices(L.examples, x, function (y) { return '<span class="jp">' + y.jp + '</span>'; }, 3); return { stem: '<span>"' + esc(x.id) + '"</span>', opts: c.opts, ans: c.ans, show: '<span class="jp">' + x.jp + '</span>' }; }), 'Polanya sudah masuk. Sekarang giliran mulutmu.');
+    } });
+    steps.push({ k: 'bicara', t: 'Giliranmu bicara', r: function (p) { speakTab(p, code, L, 4); } });
+    steps.push({ k: 'latihan', t: 'Latihan', r: function (p) { p.dataset.one = 1; exTab(p, code, L); } });
+    steps.push({ k: 'selesai', t: 'Selesai', r: function (p) {
+      var sc = prog(code)[L.n] || 0, full = !B.sample, O = B.outline || [], nx = O.filter(function (x) { return x.n > L.n && !B.lessons.some(function (l) { return l.n === x.n; }); }).slice(0, 4), lastFree = B.sample && L.n === B.lessons[B.lessons.length - 1].n, keepW = L.vocab.slice(0, 5);
+      p.innerHTML = '<div class="fc go"><h2>' + (sc >= PASS ? 'Pelajaran ' + L.n + ' selesai!' : 'Sedikit lagi') + '</h2>' + (sc >= PASS ? '<p>Nilai terbaikmu <b>' + sc + '%</b>. Kamu membawa pulang ' + L.vocab.length + ' kata, satu percakapan utuh, dan pola barunya.</p>' : '<p>' + (sc ? 'Nilai terbaikmu ' + sc + '%.' : 'Latihannya belum dikerjakan sampai habis.') + ' Pelajaran dihitung selesai kalau nilainya minimal ' + PASS + '%.</p><button class="btn blue sm" id="rt" type="button">Kerjakan latihan</button>') + '</div>' +
+        '<div class="fc"><h2>Simpan lima kata ini</h2><p class="small">Ucapkan sekali lagi hari ini sebelum tidur, dan sekali lagi besok pagi.</p><div class="vlist two">' + keepW.map(function (v) { return vrow(code, v); }).join('') + '</div></div>' +
+        '<div class="read bare">' + blocks(L, function (b) { return b[0] === 'tip' && (!(L.kana || []).length || !/class="box pron/.test(b[1])); }) + '</div>' +
+        (B.sample ? '<div class="cta"><h3>' + (lastFree ? 'Dua pelajaran gratis sudah selesai. Lanjutkan?' : 'Berikutnya di buku ini') + '</h3><ul class="nxl">' + (lastFree ? nx : O.filter(function (x) { return x.n > L.n; }).slice(0, 4)).map(function (x) { return '<li><b>' + x.n + '</b> ' + esc(x.title) + '</li>'; }).join('') + '</ul><p>Satu kode membuka ' + (B.total || 60) + ' pelajaran selama 30 hari. Dengan dua pelajaran sehari, satu buku selesai dalam sebulan. PDF bukunya jadi milikmu.</p><div class="ans"><a class="btn" href="' + buyUrl(code) + '" target="_blank" rel="noopener">Beli akses 1 bulan, Rp 110.000</a></div></div>' : '') +
+        '<div class="fc"><h3>Masih mau latihan?</h3><p class="small">Tidak wajib. Pilih satu kalau masih punya waktu.</p><div class="exs">' + Object.keys(EX).map(function (k) { return '<a class="btn ghost sm" href="#' + code + '/' + L.n + '/' + k + '">' + EX[k][0] + '</a>'; }).join('') + '</div></div>';
+      var rt = p.querySelector('#rt'); if (rt) rt.onclick = function () { app.querySelectorAll('.fl-p button')[steps.length - 2].click(); };
+    } });
+    return steps;
   }
 
   function vrow(code, v) {
@@ -374,7 +486,7 @@
     var cards = shuffle(L.vocab), i = 0, known = 0;
     function draw() {
       if (i >= cards.length) {
-        pane.innerHTML = '<div class="card flash"><h3>Selesai!</h3><p>Anda tahu ' + known + ' dari ' + cards.length + ' kata.</p><div class="acts"><button class="btn" id="again">Ulangi</button></div></div>';
+        pane.innerHTML = '<div class="card flash"><h3>Selesai!</h3><p>Kamu tahu ' + known + ' dari ' + cards.length + ' kata.</p><div class="acts"><button class="btn" id="again">Ulangi</button></div></div>';
         document.getElementById('again').onclick = function () { flash(pane, code, L); }; return;
       }
       var v = cards[i];
@@ -414,9 +526,8 @@
       if (b[0] === 'examples') return '<h3>Contoh kalimat</h3><div class="dlg">' + L.examples.map(function (x, i) { return exRow(code, x, i); }).join('') + '</div>';
       if (b[0] === 'dialogue') return '<h3>Percakapan</h3><button class="btn sm" id="pd">Putar percakapan</button><div class="dlg mt">' + dlgHtml(code, L.dialogue || []) + '</div>';
       return '';
-    }).join('') + '</article><div class="next"><b>Sudah selesai membaca?</b><button class="btn" data-go="latihan">Kerjakan latihan</button><button class="btn ghost" data-go="listening">Listening</button><button class="btn ghost" data-go="speaking">Speaking</button></div>';
+    }).join('') + '</article>';
     var pd = document.getElementById('pd'); if (pd) pd.onclick = function () { playAll(code, (L.dialogue || []).map(function (d) { return d.a; }), pane); };
-    [].forEach.call(pane.querySelectorAll('[data-go]'), function (b) { b.onclick = function () { document.querySelector('.tabs [data-t="' + b.dataset.go + '"]').click(); window.scrollTo(0, 0); }; });
   }
 
   // ---------- quiz helper ----------
@@ -446,7 +557,7 @@
   function listenTab(pane, code, L) {
     var ex = (L.examples || []).filter(function (x) { return x.a; }), dl = (L.dialogue || []).filter(function (x) { return x.a; }), id = function (x) { return esc(x.id); };
     pane.innerHTML = '<div class="ex"><h3>A. Dengarkan, lalu pilih artinya</h3><div id="la"></div></div>' +
-      '<div class="ex"><h3>B. Dengarkan percakapan tanpa melihat teks</h3><p class="small">Putar sampai selesai (boleh diulang), lalu jawab. Jangan buka tab Buku dulu.</p><button class="btn sm" id="lp">Putar percakapan</button> <button class="btn ghost sm" id="lt">Tampilkan teks</button><div class="dlg mt hide" id="lx">' + dlgHtml(code, L.dialogue || []) + '</div><div id="lb"></div></div>' +
+      '<div class="ex"><h3>B. Dengarkan percakapan tanpa melihat teks</h3><p class="small">Putar sampai selesai (boleh diulang), lalu jawab tanpa melihat teksnya.</p><button class="btn sm" id="lp">Putar percakapan</button> <button class="btn ghost sm" id="lt">Tampilkan teks</button><div class="dlg mt hide" id="lx">' + dlgHtml(code, L.dialogue || []) + '</div><div id="lb"></div></div>' +
       '<div class="ex"><h3>C. Dikte</h3><div id="lc"></div></div>';
     var pool = L.vocab.concat(ex);
     quiz(document.getElementById('la'), shuffle(L.vocab.filter(function (v) { return v.a; })).slice(0, 5).concat(shuffle(ex).slice(0, 3)).map(function (x) {
@@ -468,12 +579,12 @@
     var s = Kana.plain(said), t = [Kana.plain(x.plain), Kana.plain(x.kana || x.plain)];
     return Math.max.apply(null, t.map(function (y) { return Math.round(lcs(s, y) / Math.max(y.length, 1) * 100); }));
   }
-  function speakTab(pane, code, L) {
-    var items = (L.examples || []).concat((L.dialogue || []).filter(function (d) { return d.a; })), dl = (L.dialogue || []).filter(function (d) { return d.a; });
+  function speakTab(pane, code, L, few) {
+    few = few > 0 ? few : 0; var items = few ? (L.examples || []).slice(0, few) : (L.examples || []).concat((L.dialogue || []).filter(function (d) { return d.a; })), dl = (L.dialogue || []).filter(function (d) { return d.a; });
     var who = uniq(dl, function (d) { return d.who; }).map(function (d) { return d.who; });
-    pane.innerHTML = '<div class="ex"><h3>A. Dengar, tirukan, bandingkan</h3><p class="small">Putar contoh, tekan Rekam, ucapkan, lalu dengarkan suara Anda sendiri. Rekaman tidak dikirim ke mana pun.' + (SR ? ' Tombol "Nilai ucapan" memakai pengenal suara browser Anda, jadi suaranya diproses oleh pembuat browser.' : '') + '</p><div class="dlg">' +
+    pane.innerHTML = '<div class="ex"><h3>A. Dengar, tirukan, bandingkan</h3><p class="small">Putar contoh, tekan Rekam, ucapkan, lalu dengarkan suaramu sendiri. Rekaman tidak dikirim ke mana pun.' + (SR ? ' Tombol "Nilai ucapan" memakai pengenal suara browsermu, jadi suaranya diproses oleh pembuat browser.' : '') + '</p><div class="dlg">' +
       items.slice(0, 10).map(function (x, i) { return '<div class="sp" data-i="' + i + '">' + exRow(code, x) + '<div class="spb"><button class="btn sm rc">● Rekam</button><button class="btn ghost sm pl hide">Putar suara saya</button>' + (SR ? '<button class="btn ghost sm nl">Nilai ucapan</button>' : '') + '<span class="fb"></span></div></div>'; }).join('') + '</div></div>' +
-      (who.length > 1 ? '<div class="ex"><h3>B. Main peran</h3><p class="small">Pilih peran Anda. Lawan bicara akan bersuara; giliran Anda, ucapkan kalimatnya dari arti bahasa Indonesia.</p><div class="ans">' + who.map(function (w) { return '<button class="btn sm role">' + esc(w) + '</button>'; }).join('') + '</div><div class="dlg mt" id="rp"></div></div>' : '');
+      (who.length > 1 ? '<div class="ex"><h3>B. Main peran</h3><p class="small">Pilih peranmu. Lawan bicara akan bersuara; giliran kamu, ucapkan kalimatnya dari arti bahasa Indonesia.</p><div class="ans">' + who.map(function (w) { return '<button class="btn sm role">' + esc(w) + '</button>'; }).join('') + '</div><div class="dlg mt" id="rp"></div></div>' : '');
     [].forEach.call(pane.querySelectorAll('.sp'), function (box) {
       var x = items[+box.dataset.i], rc = box.querySelector('.rc'), pl = box.querySelector('.pl'), nl = box.querySelector('.nl'), fb = box.querySelector('.fb'), url = null;
       rc.onclick = function () {
@@ -485,7 +596,7 @@
           r.ondataavailable = function (e) { parts.push(e.data); };
           r.onstop = function () { st.getTracks().forEach(function (t) { t.stop(); }); rec = null; rc.textContent = '● Rekam lagi'; rc.classList.remove('blue'); if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(new Blob(parts, { type: r.mimeType })); pl.classList.remove('hide'); fb.textContent = ''; };
           r.start(); setTimeout(function () { if (rec === r) r.stop(); }, 15000);
-        }).catch(function () { fb.textContent = 'Izinkan mikrofon dulu di browser Anda.'; });
+        }).catch(function () { fb.textContent = 'Izinkan mikrofon dulu di browser kamu.'; });
       };
       pl.onclick = function () { player.pause(); new Audio(url).play(); };
       if (nl) nl.onclick = function () {
@@ -494,7 +605,7 @@
           got = true; var best = 0, txt = ''; [].forEach.call(e.results[0], function (alt) { var p = sayScore(code, alt.transcript, x); if (p >= best) { best = p; txt = alt.transcript; } });
           fb.className = 'fb ' + (best >= 70 ? 'ok' : 'no'); fb.innerHTML = '<b>' + best + '%</b> ' + (best >= 90 ? 'Bagus sekali!' : best >= 70 ? 'Sudah jelas.' : 'Coba lagi pelan-pelan.') + ' Terdengar: <span class="jp">' + esc(txt) + '</span>';
         };
-        r.onerror = function (e) { got = true; fb.textContent = e.error === 'not-allowed' ? 'Izinkan mikrofon dulu di browser Anda.' : 'Suara tidak tertangkap. Coba lagi.'; };
+        r.onerror = function (e) { got = true; fb.textContent = e.error === 'not-allowed' ? 'Izinkan mikrofon dulu di browser kamu.' : 'Suara tidak tertangkap. Coba lagi.'; };
         r.onend = function () { nl.disabled = false; if (!got) fb.textContent = 'Suara tidak tertangkap. Coba lagi.'; };
         r.start();
       };
@@ -506,7 +617,7 @@
           if (i >= dl.length) { box.appendChild(el('<p class="msg">Selesai! Coba lagi dengan peran lain.</p>')); return; }
           var d = dl[i++];
           if (d.who !== me) { var r1 = el('<div class="line">' + '<div class="who">' + esc(d.who) + '</div>' + exRow(code, d) + '</div>'); box.appendChild(r1); r1.scrollIntoView({ block: 'center', behavior: 'smooth' }); play(code, d.a, r1.querySelector('.play'), function () { setTimeout(step, 400); }); return; }
-          var r2 = el('<div class="line me"><div class="who">Anda</div><div class="bub"><div style="min-width:0"><div class="id">' + esc(d.id) + '</div><div class="rv hide"><div class="jp">' + d.jp + '</div><div class="rom">' + esc(d.r) + '</div></div><div class="ans mt"><button class="btn ghost sm a">Lihat jawaban</button><button class="btn sm b">Lanjut</button></div></div></div></div>');
+          var r2 = el('<div class="line me"><div class="who">Kamu</div><div class="bub"><div style="min-width:0"><div class="id">' + esc(d.id) + '</div><div class="rv hide"><div class="jp">' + d.jp + '</div><div class="rom">' + esc(d.r) + '</div></div><div class="ans mt"><button class="btn ghost sm a">Lihat jawaban</button><button class="btn sm b">Lanjut</button></div></div></div></div>');
           box.appendChild(r2); r2.scrollIntoView({ block: 'center', behavior: 'smooth' });
           r2.querySelector('.a').onclick = function () { r2.querySelector('.rv').classList.remove('hide'); play(code, d.a); };
           r2.querySelector('.b').onclick = function () { r2.querySelector('.rv').classList.remove('hide'); r2.querySelector('.ans').remove(); step(); };
@@ -540,7 +651,7 @@
       list(); run++; on = false; fb.textContent = ''; base();
       var c = set[cur], v = L.vocab.filter(function (x) { return x.plain.indexOf(c) >= 0; })[0];
       document.getElementById('wi').innerHTML = '<div class="wc jp">' + c + '</div>' + (v ? '<p class="small">Dipakai di: <span class="jp">' + v.jp + '</span> = ' + esc(v.id) + ' ' + playBtn(code, v.a) + '</p>' : '');
-      strokes(c).then(function (x) { if (set[cur] !== c) return; ds = x; demo(); }).catch(function () { fb.textContent = 'Data goresan huruf ini tidak bisa dimuat. Periksa internet Anda.'; ds = []; });
+      strokes(c).then(function (x) { if (set[cur] !== c) return; ds = x; demo(); }).catch(function () { fb.textContent = 'Data goresan huruf ini tidak bisa dimuat. Periksa internet kamu.'; ds = []; });
     }
     function demo() {
       var my = ++run, i = 0; on = false; base(); ds.forEach(function (d) { add(d, 'g'); }); fb.className = 'fb'; fb.textContent = ds.length + ' goresan';
@@ -588,7 +699,7 @@
   function workout(pane, code, Ls, label, key) {
     var best = lsGet(key, 0);
     clearInterval(wkTimer);
-    pane.innerHTML = '<div class="card flash"><h3>Workout: ' + esc(label) + '</h3><p>12 soal campuran, 90 detik: arti, kata, listening, dan susun kalimat. Jawaban beruntun memberi poin lebih.</p><p class="small">Rekor Anda: <b>' + best + '</b> poin · Hari beruntun: <b>' + streak() + '</b></p><button class="btn" id="go">Mulai</button></div>';
+    pane.innerHTML = '<div class="card flash"><h3>Workout: ' + esc(label) + '</h3><p>12 soal campuran, 90 detik: arti, kata, listening, dan susun kalimat. Jawaban beruntun memberi poin lebih.</p><p class="small">Rekor kamu: <b>' + best + '</b> poin · Hari beruntun: <b>' + streak() + '</b></p><button class="btn" id="go">Mulai</button></div>';
     document.getElementById('go').onclick = function () {
       var V = [], S = [];
       Ls.forEach(function (L) { V = V.concat(L.vocab); (L.ex || []).forEach(function (e) { if (e.type === 'susun') S = S.concat(e.items); }); });
@@ -639,7 +750,7 @@
     loadBook(code).then(function (B) {
       var p = prog(code), Ls = B.lessons.filter(function (L) { return p[L.n]; }); if (!Ls.length) Ls = B.lessons.slice(0, 2);
       document.title = 'Workout · ' + B.title;
-      app.innerHTML = '<div class="lhead"><a class="crumb" href="#' + code + '">← ' + esc(B.title) + '</a><h1>Workout harian</h1><p class="small">Soal diambil dari pelajaran yang sudah Anda kerjakan (' + Ls.length + ' pelajaran).</p></div><div id="pane"></div>';
+      app.innerHTML = '<div class="lhead"><a class="crumb" href="#' + code + '">← ' + esc(B.title) + '</a><h1>Workout harian</h1><p class="small">Soal diambil dari pelajaran yang sudah kamu kerjakan (' + Ls.length + ' pelajaran).</p></div><div id="pane"></div>';
       workout(document.getElementById('pane'), code, Ls, B.title, wkKey(code));
     });
   }
@@ -712,6 +823,7 @@
       sc.innerHTML = '<b>' + Math.round(right / Math.max(answered, 1) * 100) + '%</b><span>' + right + ' benar dari ' + answered + ' soal dijawab (' + total + ' soal).' + (answered === total ? (pct >= PASS ? ' Lulus! Nilai disimpan.' : ' Belum lulus (' + PASS + '%). Coba lagi.') + ' <button class="btn sm" id="again">Ulangi latihan</button>' : '') + '</span>';
       if (answered === total) { saveScore(code, L.n, pct); var ag = document.getElementById('again'); if (ag) ag.onclick = function () { exTab(pane, code, L); }; }
     }
+    if (pane.dataset.one) oneByOne(pane, 'Semua soal selesai.');
     var exs = L.ex || [];
     [].forEach.call(pane.querySelectorAll('.ex'), function (box) {
       var e = exs[+box.dataset.ei];
@@ -763,8 +875,8 @@
     var dlg = (L.dialogue || []).filter(function (d) { return d.a && d.plain && d.plain.length <= (isFr(code) ? 45 : 22); });
     items = items.concat(dlg).slice(0, 8);
     var right = 0, done = 0;
-    pane.innerHTML = '<p class="small">Dengarkan kalimatnya, lalu ketik apa yang Anda dengar' + (isFr(code) ? '. Huruf besar dan tanda baca tidak dinilai.' : ' dengan hiragana atau romaji. Kanji tidak wajib.') + '</p>' + items.map(function (x, i) {
-      return '<div class="ex"><div class="q" style="border:0"><div class="stem" style="display:flex;gap:10px;align-items:center">' + (i + 1) + '. ' + playBtn(code, x.a, 'Putar kalimat') + ' <span class="small">' + esc(x.id) + '</span></div><form class="ans"><input autocomplete="off" autocapitalize="off" spellcheck="false" lang="' + (isFr(code) ? 'fr' : 'ja') + '" placeholder="Ketik yang Anda dengar…"><button class="btn sm">Periksa</button></form><div class="fb"></div></div></div>';
+    pane.innerHTML = '<p class="small">Dengarkan kalimatnya, lalu ketik apa yang kamu dengar' + (isFr(code) ? '. Huruf besar dan tanda baca tidak dinilai.' : ' dengan hiragana atau romaji. Kanji tidak wajib.') + '</p>' + items.map(function (x, i) {
+      return '<div class="ex"><div class="q" style="border:0"><div class="stem" style="display:flex;gap:10px;align-items:center">' + (i + 1) + '. ' + playBtn(code, x.a, 'Putar kalimat') + ' <span class="small">' + esc(x.id) + '</span></div><form class="ans"><input autocomplete="off" autocapitalize="off" spellcheck="false" lang="' + (isFr(code) ? 'fr' : 'ja') + '" placeholder="Ketik yang kamu dengar…"><button class="btn sm">Periksa</button></form><div class="fb"></div></div></div>';
     }).join('') + '<div class="score" id="ds"><b>0/' + items.length + '</b><span>kalimat benar</span></div>';
     [].forEach.call(pane.querySelectorAll('.ex'), function (box, i) {
       var x = items[i], f = box.querySelector('form'), inp = box.querySelector('input'), fb = box.querySelector('.fb');
@@ -800,14 +912,14 @@
   ];
   function testList() {
     document.title = 'Tes penempatan · salahgrammar';
-    app.innerHTML = '<div class="lhead"><h1>Tes penempatan</h1><p class="small">Sekitar 5 menit, gratis. Hasilnya: buku mana yang cocok untuk Anda.</p></div><section class="hero"><div class="lcs">' + CATALOG.filter(function (L) { return L.on && L.test; }).map(function (L) {
+    app.innerHTML = '<div class="lhead"><h1>Tes penempatan</h1><p class="small">Sekitar 5 menit, gratis. Hasilnya: buku mana yang cocok untuk kamu.</p></div><section class="hero"><div class="lcs">' + CATALOG.filter(function (L) { return L.on && L.test; }).map(function (L) {
       return '<a class="lc lang-' + L.k + '" href="#' + L.test + '"><span class="flag">' + esc(L.flag) + '</span><b>' + esc(L.lang.replace('Bahasa ', '')) + '</b><small>Mulai tes</small></a>'; }).join('') + '</div></section>';
   }
   function testPage(which) {
     var FR = LX[which], TEST = FR ? FR.test : TEST_JP, NAME = FR ? FR.name : 'Bahasa Jepang';
     document.title = 'Tes penempatan ' + NAME + ' · salahgrammar';
     var qs = TEST.map(function (t) { var order = shuffle([0, 1, 2]); return { t: t, order: order }; });
-    app.innerHTML = '<div class="lhead"><h1>Tes penempatan ' + NAME + '</h1><p class="small">15 soal, sekitar 5 menit. Hasilnya: buku mana yang cocok untuk Anda. Kalau tidak tahu, pilih saja "Belum tahu" supaya hasilnya jujur.</p></div><div class="ex test">' +
+    app.innerHTML = '<div class="lhead"><h1>Tes penempatan ' + NAME + '</h1><p class="small">15 soal, sekitar 5 menit. Hasilnya: buku mana yang cocok untuk kamu. Kalau tidak tahu, pilih saja "Belum tahu" supaya hasilnya jujur.</p></div><div class="ex test">' +
       qs.map(function (x, i) {
         return '<div class="q" data-i="' + i + '"><div class="stem">' + (i + 1) + '. ' + x.t.q + '</div><div class="opts">' + x.order.map(function (k) { return '<button class="opt" data-k="' + k + '">' + x.t.o[k] + '</button>'; }).join('') + '<button class="opt" data-k="-1" style="font-family:var(--ui);font-size:15px;color:var(--muted)">Belum tahu</button></div></div>';
       }).join('') + '</div><div class="center"><button class="btn blue" id="fin">Lihat hasil</button></div><div id="res"></div>';
@@ -821,16 +933,16 @@
       var lv = { 1: [0, 0], 2: [0, 0], 3: [0, 0], 4: [0, 0] }, score = 0;
       qs.forEach(function (x, i) { lv[x.t.lv][1]++; if (pick[i] === x.t.a) { lv[x.t.lv][0]++; score++; } });
       var rec, why;
-      if (lv[1][0] < 4) { rec = 'Bahasa Jepang Dasar'; why = 'Mulai dari awal: huruf hiragana dan katakana, salam, dan kalimat pertama. Buku Dasar dibuat untuk Anda.'; }
-      else if (lv[2][0] < 4) { rec = 'Bahasa Jepang Dasar'; why = 'Dasar Anda sudah ada. Buku Dasar akan merapikan tata bahasa N5–N4 (bentuk -te, bentuk biasa, ～たら) yang belum kuat.'; }
-      else if (lv[3][0] < 2) { rec = 'Bahasa Jepang Menengah'; why = 'Anda sudah menguasai level N4. Lanjutkan ke buku Menengah (setara N3).'; }
-      else { rec = 'Bahasa Jepang Lanjut'; why = 'Kemampuan Anda sudah di atas N3. Buku Lanjut (setara N2) cocok untuk Anda.'; }
+      if (lv[1][0] < 4) { rec = 'Bahasa Jepang Dasar'; why = 'Mulai dari awal: huruf hiragana dan katakana, salam, dan kalimat pertama. Buku Dasar dibuat untuk kamu.'; }
+      else if (lv[2][0] < 4) { rec = 'Bahasa Jepang Dasar'; why = 'Dasar kamu sudah ada. Buku Dasar akan merapikan tata bahasa N5–N4 (bentuk -te, bentuk biasa, ～たら) yang belum kuat.'; }
+      else if (lv[3][0] < 2) { rec = 'Bahasa Jepang Menengah'; why = 'Kamu sudah menguasai level N4. Lanjutkan ke buku Menengah (setara N3).'; }
+      else { rec = 'Bahasa Jepang Lanjut'; why = 'Kemampuan kamu sudah di atas N3. Buku Lanjut (setara N2) cocok untuk kamu.'; }
       if (FR) {
         var wi = lv[1][0] < 4 ? 0 : lv[2][0] < 4 ? 1 : lv[3][0] < 3 ? 2 : 3;
         rec = FR.name + ' ' + ['Dasar', 'Dasar', 'Menengah', 'Lanjut'][wi]; why = FR.why[wi];
       }
       var res = document.getElementById('res');
-      res.innerHTML = '<div class="card result mt"><p class="small">Nilai Anda: ' + score + ' / ' + TEST.length + '</p><p style="margin:0">Buku yang cocok:</p><div class="lvl">' + rec + '</div><p>' + why + '</p>' +
+      res.innerHTML = '<div class="card result mt"><p class="small">Nilai kamu: ' + score + ' / ' + TEST.length + '</p><p style="margin:0">Buku yang cocok:</p><div class="lvl">' + rec + '</div><p>' + why + '</p>' +
         (function () { var c = (FR ? which : 'jp') + (/Dasar/.test(rec) ? 1 : /Menengah/.test(rec) ? 2 : 3), bi = bookInfo(c); return bi && bi.ready ? '<a class="btn" href="#' + c + '/1">Coba Pelajaran 1 gratis</a> ' : '<p class="small">Buku ini segera terbit. DM <b>@salahgrammar</b> untuk masuk daftar tunggu.</p>'; })() +
         '<a class="btn ghost" href="' + page(langOf(FR ? which : 'jp')) + '">Lihat buku dan harga</a><p class="small mt">Ingin lebih cepat? Belajar dengan buku sambil ikut kelas privat salahgrammar. DM Instagram @xspacebali atau TikTok @salahgrammar.</p></div>';
       res.scrollIntoView({ behavior: 'smooth' });
@@ -845,7 +957,7 @@
         app.innerHTML = '<div class="panel"><h2>Sertifikat</h2><p>Sertifikat terbuka setelah semua ' + total + ' pelajaran selesai dengan nilai minimal ' + PASS + '%. Sekarang: <b>' + dc + ' / ' + total + '</b>.</p><a class="btn" href="#' + code + '">Lanjut belajar</a></div>';
         return;
       }
-      app.innerHTML = '<div class="panel cert"><h2>Selamat!</h2><p>Anda menyelesaikan semua pelajaran <b>' + esc(B.title) + '</b>. Tulis nama Anda untuk sertifikat.</p><div class="field"><input id="nm" maxlength="40" placeholder="Nama lengkap" style="text-transform:none;letter-spacing:0;font-family:var(--ui)"><button class="btn blue" id="mk">Buat</button></div><canvas id="cv" width="1600" height="1130" class="hide"></canvas><div id="dl" class="mt"></div></div>';
+      app.innerHTML = '<div class="panel cert"><h2>Selamat!</h2><p>Kamu menyelesaikan semua pelajaran <b>' + esc(B.title) + '</b>. Tulis nama kamu untuk sertifikat.</p><div class="field"><input id="nm" maxlength="40" placeholder="Nama lengkap" style="text-transform:none;letter-spacing:0;font-family:var(--ui)"><button class="btn blue" id="mk">Buat</button></div><canvas id="cv" width="1600" height="1130" class="hide"></canvas><div id="dl" class="mt"></div></div>';
       document.getElementById('mk').onclick = function () {
         var name = document.getElementById('nm').value.trim(); if (!name) return;
         var cv = document.getElementById('cv'), x = cv.getContext('2d'); cv.classList.remove('hide');

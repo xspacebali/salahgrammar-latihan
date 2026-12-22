@@ -6,11 +6,11 @@
   F = T('fr');
   S.fr = { bcp: 'fr-FR', name: 'Bahasa Prancis', flag: 'Fr', levels: ['setara A1–A2', 'setara B1', 'setara B2'], ready: true,
     blurb: 'Untuk kuliah, kerja, dan tinggal di Prancis. Cara baca dengan ejaan Indonesia, percakapan, dan budaya.',
-    hint: 'Huruf besar dan tanda baca tidak dinilai. Kalau HP Anda tidak punya é, è, ç: tekan lama huruf e atau c.',
-    why: ['Mulai dari awal: bunyi, salam, dan kalimat pertama. Buku Dasar dibuat untuk Anda.',
-      'Dasar Anda sudah ada. Buku Dasar akan merapikan bagian yang belum kuat: dua bentuk lampau, kata ganti, dan perbandingan.',
-      'Anda sudah menguasai dasar setara A2. Lanjutkan ke buku Menengah (setara B1).',
-      'Subjonctif dan pengandaian sudah Anda kuasai. Buku Lanjut (setara B2) cocok untuk Anda.'],
+    hint: 'Huruf besar dan tanda baca tidak dinilai. Kalau HP kamu tidak punya é, è, ç: tekan lama huruf e atau c.',
+    why: ['Mulai dari awal: bunyi, salam, dan kalimat pertama. Buku Dasar dibuat untuk kamu.',
+      'Dasar kamu sudah ada. Buku Dasar akan merapikan bagian yang belum kuat: dua bentuk lampau, kata ganti, dan perbandingan.',
+      'Kamu sudah menguasai dasar setara A2. Lanjutkan ke buku Menengah (setara B1).',
+      'Subjonctif dan pengandaian sudah kamu kuasai. Buku Lanjut (setara B2) cocok untuk kamu.'],
     test: [
     { q: '"Nama saya Sari." =', o: [F('Je m’appelle Sari.'), F('Mon nom Sari.'), F('Je suis m’appelle Sari.')], a: 0, lv: 1 },
     { q: F('Vous ___ indonésien ?'), o: [F('êtes'), F('avez'), F('es')], a: 0, lv: 1 },
@@ -31,11 +31,11 @@
   F = T('nl');
   S.nl = { bcp: 'nl-NL', name: 'Bahasa Belanda', flag: 'Nl', levels: ['setara A1–A2', 'setara B1', 'setara B2'], ready: true,
     blurb: 'Untuk kuliah, kerja, dan keluarga di Belanda. Cara baca dengan ejaan Indonesia, percakapan, dan budaya.',
-    hint: 'Huruf besar dan tanda baca tidak dinilai. Kalau HP Anda tidak punya é atau ë: tekan lama huruf e.',
-    why: ['Mulai dari awal: bunyi, salam, dan kalimat pertama. Buku Dasar dibuat untuk Anda.',
-      'Dasar Anda sudah ada. Buku Dasar akan merapikan bagian yang belum kuat: bentuk lampau, urutan kata, dan perbandingan.',
-      'Anda sudah menguasai dasar setara A2. Lanjutkan ke buku Menengah (setara B1).',
-      'Pasif dan pengandaian sudah Anda kuasai. Buku Lanjut (setara B2) cocok untuk Anda.'],
+    hint: 'Huruf besar dan tanda baca tidak dinilai. Kalau HP kamu tidak punya é atau ë: tekan lama huruf e.',
+    why: ['Mulai dari awal: bunyi, salam, dan kalimat pertama. Buku Dasar dibuat untuk kamu.',
+      'Dasar kamu sudah ada. Buku Dasar akan merapikan bagian yang belum kuat: bentuk lampau, urutan kata, dan perbandingan.',
+      'Kamu sudah menguasai dasar setara A2. Lanjutkan ke buku Menengah (setara B1).',
+      'Pasif dan pengandaian sudah kamu kuasai. Buku Lanjut (setara B2) cocok untuk kamu.'],
     test: [
     { q: '"Nama saya Sari." =', o: [F('Ik heet Sari.'), F('Ik ben heet Sari.'), F('Mijn heet Sari.')], a: 0, lv: 1 },
     { q: F('Hij ___ in Leiden.'), o: [F('woont'), F('woon'), F('wonen')], a: 0, lv: 1 },
