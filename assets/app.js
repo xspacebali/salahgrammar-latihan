@@ -163,6 +163,8 @@
     player.pause(); queue = [];
     var h = decodeURIComponent(location.hash.replace(/^#/, ''));
     document.body.classList.toggle('fr', isFr(h.replace(/^(tes-|sertifikat-)/, '')));
+    var lk = (h.replace(/^(tes-|sertifikat-)/, '').match(/^([a-z]{2})(\d|$)/) || [])[1];
+    document.body.className = document.body.className.replace(/\s*\bpl-\w+/g, '') + (lk ? ' pl-' + lk : '');
     window.scrollTo(0, 0);
     var m;
     if (!h) return home();
@@ -178,6 +180,19 @@
   }
   window.addEventListener('hashchange', route);
 
+  function nextLesson(code, total) { var p = prog(code), n = 1; while (n < total && (p[n] || 0) >= PASS) n++; return n; }
+  function langOf(code) { return CATALOG.filter(function (L) { return L.k === code.slice(0, 2); })[0]; }
+  function unitName(code, u) { var x = (window.SG_UNITS || {})[code]; return x && x.units[u - 1] || ''; }
+  function myBooks() {   // books opened with a code on this device (not the master code)
+    if (master()) return '';
+    var h = ''; CATALOG.forEach(function (L) { L.books.forEach(function (b) {
+      if (!b.ready || !access(b.code)) return;
+      var n = nextLesson(b.code, 60), dc = doneCount(b.code, 60);
+      h += '<div class="mine lang-' + L.k + '"><span class="flag">' + esc(L.flag) + '</span><div class="grow"><b>' + esc(b.title) + '</b><small>' + dc + ' dari 60 pelajaran selesai</small><div class="bar"><i style="width:' + Math.round(dc / .6) + '%"></i></div></div><a class="btn" href="#' + b.code + '/' + n + '">' + (dc ? 'Lanjut' : 'Mulai') + ' pelajaran ' + n + '</a></div>';
+    }); });
+    return h ? '<h2 class="sec first">Buku Anda</h2>' + h : '';
+  }
+
   // ---------- pages ----------
   function home() {
     document.title = 'Latihan salahgrammar · Buku + audio + latihan online';
@@ -192,7 +207,7 @@
       }).join('') + '</div><p class="small mt"><a href="#' + L.test + '">Tes penempatan ' + esc(L.lang) + ' →</a></p></div>';
     }).join('');
     app.innerHTML = (master() ? '<div class="cta" style="margin:0 0 16px"><h3>Mode master aktif</h3><p style="margin:0 0 10px">Semua bahasa dan semua buku terbuka.</p><a class="btn" href="#master">Buka situs master</a></div>' : '') +
-      '<section class="hero"><h1>Baca bukunya,<br><em>latihan di sini.</em></h1>' +
+      myBooks() + '<section class="hero"><h1>Baca bukunya,<br><em>latihan di sini.</em></h1>' +
       '<p>Satu kode membuka satu buku lengkap di situs ini: isi buku, audio, latihan, listening, speaking, dan workout. Pelajaran 1 dan 2 gratis.</p>' +
       '<div class="lcs">' + nav + '</div></section>' +
       '<h2 class="sec">Yang ada di setiap buku</h2><div class="feat">' + [['Buku', 'Baca isi buku langsung di HP atau laptop.'], ['Audio', 'Dengar setiap kata, contoh, dan percakapan.'], ['Latihan', 'Pilihan ganda, isian, susun kalimat, dan terjemahan. Nilai langsung keluar.'], ['Listening', 'Pilih arti, percakapan tanpa teks, dan dikte.'], ['Speaking', 'Rekam suara, bandingkan, dan main peran.'], ['Workout', '12 soal cepat 90 detik, dengan rekor harian.'], ['Menulis', 'Bahasa Jepang: tulis kana dan kanji dengan urutan goresan yang benar.'], ['Tes penempatan', 'Lima menit untuk tahu harus mulai dari buku mana.'], ['Sertifikat', 'Terbuka setelah semua 60 pelajaran lulus.']].map(function (f) { return '<div><b>' + f[0] + '</b><span>' + f[1] + '</span></div>'; }).join('') + '</div>' +
@@ -245,15 +260,18 @@
       var open = {}; B.lessons.forEach(function (L) { open[L.n] = 1; });
       var p = prog(code), dc = doneCount(code, total), unit = 0, html = '';
       outline.forEach(function (L) {
-        if (L.unit !== unit) { unit = L.unit; html += (html ? '</div>' : '') + '<div class="unit">Unit ' + unit + '</div><div class="lessons">'; }
+        if (L.unit !== unit) { unit = L.unit; html += (html ? '</div>' : '') + '<div class="unit"><span>Unit ' + unit + '</span>' + esc(unitName(code, unit)) + '</div><div class="lessons">'; }
         var sc = p[L.n] || 0, cls = 'lesson' + (sc >= PASS ? ' done' : '') + (open[L.n] ? '' : ' locked');
         html += '<a class="' + cls + '" href="#' + code + '/' + L.n + '"><span class="num">' + (sc >= PASS ? '✓' : L.n) + '</span><span class="t"><b>' + esc(L.title) + '</b><small>' + (open[L.n] ? (sc ? 'Nilai terbaik ' + sc + '%' : 'Belum dikerjakan') : 'Perlu kode akses') + '</small></span></a>';
       });
       html += '</div>';
-      app.innerHTML = '<div class="bookhead"><div><a class="small" href="#">← Semua buku</a><h1>' + esc(B.title) + '</h1><p class="small" style="margin:4px 0 0">' + esc(info.level) + ' · ' + total + ' pelajaran</p></div>' +
-        (full ? (dc >= total ? '<a class="btn" href="#sertifikat-' + code + '">Ambil sertifikat</a>' : '') : '<a class="btn blue" href="#kode">Masukkan kode</a>') + '</div>' +
-        '<div class="bar" aria-label="Kemajuan"><i style="width:' + Math.round(dc / total * 100) + '%"></i></div><p class="small">' + dc + ' dari ' + total + ' pelajaran selesai (nilai ≥ ' + PASS + '%).</p>' +
-        (full ? '<p><a class="btn" href="#' + code + '/workout">Workout harian</a></p>' : previewBlock(code, B)) + (full ? '' : '<div class="cta"><h3>Ini versi coba gratis</h3><p style="margin:0 0 10px">Pelajaran ' + B.lessons.map(function (L) { return L.n; }).join(' dan ') + ' terbuka untuk semua orang. Buka semua ' + total + ' pelajaran dengan kode akses, berlaku 12 bulan.</p><a class="btn" href="' + buyUrl(code) + '" target="_blank" rel="noopener">Beli akses 1 tahun</a> <a class="btn ghost" href="#kode">Saya punya kode</a></div>') + html;
+      var LG = langOf(code), nx = nextLesson(code, total), sub = ((window.SG_UNITS || {})[code] || {}).sub || '';
+      app.innerHTML = '<a class="crumb" href="#">← Semua bahasa</a><section class="bh lang-' + LG.k + '"><span class="flag">' + esc(LG.flag) + '</span><div class="grow"><h1>' + esc(B.title) + '</h1><p>' + esc(sub) + '</p><p class="lv">' + esc(info.level) + ' · ' + total + ' pelajaran · 6 unit</p>' +
+        (full ? '<div class="bar" aria-label="Kemajuan"><i style="width:' + Math.round(dc / total * 100) + '%"></i></div><p class="lv">' + dc + ' dari ' + total + ' pelajaran selesai (nilai minimal ' + PASS + '%)</p>' : '') +
+        '<div class="ans">' + (full ? (dc >= total ? '<a class="btn" href="#sertifikat-' + code + '">Ambil sertifikat</a>' : '<a class="btn" href="#' + code + '/' + nx + '">' + (dc ? 'Lanjut' : 'Mulai') + ' pelajaran ' + nx + '</a>') + '<a class="btn outl" href="#' + code + '/workout">Workout harian</a>'
+          : '<a class="btn" href="' + buyUrl(code) + '" target="_blank" rel="noopener">Beli akses 1 tahun</a><a class="btn outl" href="#kode">Saya punya kode</a>') + '</div></div></section>' +
+        '<nav class="lvls" aria-label="Buku lain">' + LG.books.map(function (b) { return '<a href="#' + b.code + '"' + (b.code === code ? ' class="on" aria-current="page"' : '') + '><b>' + esc(b.title.split(' ').pop()) + '</b><small>' + esc(b.level) + '</small></a>'; }).join('') + '</nav>' +
+        (full ? '' : previewBlock(code, B) + '<p class="msg">Pelajaran ' + B.lessons.map(function (L) { return L.n; }).join(' dan ') + ' gratis untuk semua orang. Satu kode membuka semua ' + total + ' pelajaran buku ini selama 12 bulan.</p>') + html;
     }).catch(function () { app.innerHTML = '<p class="msg err">Tidak bisa memuat buku. Coba muat ulang halaman.</p>'; });
   }
 
@@ -268,7 +286,7 @@
       document.title = 'Pelajaran ' + n + ': ' + L.title + ' · ' + B.title;
       var tabs = [['buku', 'Buku'], ['kosakata', 'Kosakata'], ['percakapan', 'Percakapan'], ['latihan', 'Latihan'], ['listening', 'Listening'], ['speaking', 'Speaking'], ['workout', 'Workout']];
       if (!isFr(code)) tabs.splice(6, 0, ['menulis', 'Menulis']);
-      app.innerHTML = '<div class="lhead"><a class="crumb" href="#' + code + '">← ' + esc(B.title) + '</a><h1>' + n + '. ' + esc(L.title) + '</h1><p class="small" style="margin:0">' + esc(L.gram || '') + '</p></div>' +
+      app.innerHTML = '<div class="lhead"><a class="crumb" href="#' + code + '">← ' + esc(B.title) + '</a><p class="ey">Unit ' + L.unit + (unitName(code, L.unit) ? ' · ' + esc(unitName(code, L.unit)) : '') + '</p><h1>' + n + '. ' + esc(L.title) + '</h1><p class="small" style="margin:0">' + esc(L.gram || '') + '</p></div>' +
         '<div class="toggles"><label' + (isFr(code) ? ' style="display:none"' : '') + '><input type="checkbox" id="tf"' + (pref.furi ? ' checked' : '') + '> Furigana</label><label><input type="checkbox" id="tr"' + (pref.rom ? ' checked' : '') + '> ' + (isFr(code) ? 'Cara baca + IPA' : 'Romaji + cara baca') + '</label></div>' +
         '<div class="tabs" role="tablist">' + tabs.map(function (t, i) { return '<button role="tab" data-t="' + t[0] + '"' + (i ? '' : ' class="on"') + '>' + t[1] + '</button>'; }).join('') + '</div><div id="pane"></div>' +
         '<div class="center mt" id="nav"></div>';
