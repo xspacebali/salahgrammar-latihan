@@ -205,7 +205,7 @@
   function home() {   // the explanation pages are in the Blogger theme; here only the books already opened on this device
     app.innerHTML = '';
     var box = document.getElementById('sg-mine');
-    if (box) box.innerHTML = (master() ? '<div class="cta" style="margin:0 0 16px"><h3>Mode master aktif</h3><p style="margin:0 0 10px">Semua bahasa dan semua buku terbuka.</p><a class="btn" href="#master">Buka situs master</a></div>' : '') + myBooks();
+    if (box) box.innerHTML = (master() ? '<div class="cta" style="margin:0 0 16px"><h3>Mode master aktif</h3><p style="margin:0 0 10px">Semua bahasa dan semua level terbuka.</p><a class="btn" href="#master">Buka situs master</a></div>' : '') + myBooks();
     if (window.SG_ONE && document.documentElement.getAttribute('data-view') === 'app') location.replace('#');
   }
 
@@ -311,10 +311,10 @@
         (full ? '<div class="bar" aria-label="Kemajuan"><i style="width:' + Math.round(dc / total * 100) + '%"></i></div><p class="lv">' + dc + ' dari ' + total + ' pelajaran selesai (nilai minimal ' + PASS + '%)</p>' : '') +
         '<div class="ans">' + (full ? (dc >= total ? '<a class="btn" href="#sertifikat-' + code + '">Ambil sertifikat</a>' : '<a class="btn" href="#' + code + '/' + nx + '">' + (dc ? 'Lanjut' : 'Mulai') + ' pelajaran ' + nx + '</a>') + '<a class="btn outl" href="#' + code + '/workout">Workout harian</a>' + pdfBtn(B)
           : '<a class="btn" href="' + buyUrl(code) + '" target="_blank" rel="noopener">Beli akses 1 bulan</a><a class="btn outl" href="#kode">Saya punya kode</a>') + '</div></div></section>' +
-        '<nav class="lvls" aria-label="Buku lain">' + LG.books.map(function (b) { return '<a href="#' + b.code + '"' + (b.code === code ? ' class="on" aria-current="page"' : '') + '><b>' + esc(b.title.split(' ').pop()) + '</b><small>' + esc(b.level) + '</small></a>'; }).join('') + '</nav>' +
-        (full ? '' : previewBlock(code, B) + '<p class="msg">Pelajaran ' + B.lessons.map(function (L) { return L.n; }).join(' dan ') + ' gratis untuk semua orang. Satu kode membuka semua ' + total + ' pelajaran buku ini selama 30 hari, plus PDF bukunya untuk diunduh.</p>') + html;
+        '<nav class="lvls" aria-label="Level lain">' + LG.books.map(function (b) { return '<a href="#' + b.code + '"' + (b.code === code ? ' class="on" aria-current="page"' : '') + '><b>' + esc(b.title.split(' ').pop()) + '</b><small>' + esc(b.level) + '</small></a>'; }).join('') + '</nav>' +
+        (full ? '' : previewBlock(code, B) + '<p class="msg">Pelajaran ' + B.lessons.map(function (L) { return L.n; }).join(' dan ') + ' gratis untuk semua orang. Satu kode membuka semua ' + total + ' pelajaran level ini selama 30 hari, plus PDF materinya untuk diunduh.</p>') + html;
       wirePdf(B);
-    }).catch(function () { app.innerHTML = '<p class="msg err">Tidak bisa memuat buku. Coba muat ulang halaman.</p>'; });
+    }).catch(function () { app.innerHTML = '<p class="msg err">Tidak bisa memuat pelajaran. Coba muat ulang halaman.</p>'; });
   }
 
   // ---------- lesson as one guided path (22 Dec 2026): one step per screen, one "Lanjut" button; the old tabs are extras at the end ----------
@@ -403,7 +403,7 @@
   }
   function lockedPage(code, n, B) {
     var o = (B.outline || []).filter(function (x) { return x.n === n; })[0];
-    app.innerHTML = '<a class="crumb" href="#' + code + '">← ' + esc(B.title) + '</a><div class="fc"><h2>Pelajaran ' + n + (o ? ': ' + esc(o.title) : '') + '</h2><p>Pelajaran ini terbuka dengan kode akses <b>' + esc(B.title) + '</b>: ' + (B.total || 60) + ' pelajaran selama 30 hari, plus PDF bukunya.</p><div class="ans"><a class="btn" href="' + buyUrl(code) + '" target="_blank" rel="noopener">Beli akses 1 bulan, Rp 110.000</a><a class="btn ghost" href="#kode">Saya punya kode</a></div></div>';
+    app.innerHTML = '<a class="crumb" href="#' + code + '">← ' + esc(B.title) + '</a><div class="fc"><h2>Pelajaran ' + n + (o ? ': ' + esc(o.title) : '') + '</h2><p>Pelajaran ini terbuka dengan kode akses <b>' + esc(B.title) + '</b>: ' + (B.total || 60) + ' pelajaran selama 30 hari, plus PDF materinya.</p><div class="ans"><a class="btn" href="' + buyUrl(code) + '" target="_blank" rel="noopener">Beli akses 1 bulan, Rp 110.000</a><a class="btn ghost" href="#kode">Saya punya kode</a></div></div>';
   }
   /** book blocks of the given kinds */
   function blocks(L, f) { return (L.book || []).filter(f).map(function (b) { return b[1] || ''; }).join(''); }
@@ -453,7 +453,7 @@
       p.innerHTML = '<div class="fc go"><h2>' + (sc >= PASS ? 'Pelajaran ' + L.n + ' selesai!' : 'Sedikit lagi') + '</h2>' + (sc >= PASS ? '<p>Nilai terbaikmu <b>' + sc + '%</b>. Kamu membawa pulang ' + L.vocab.length + ' kata, satu percakapan utuh, dan pola barunya.</p>' : '<p>' + (sc ? 'Nilai terbaikmu ' + sc + '%.' : 'Latihannya belum dikerjakan sampai habis.') + ' Pelajaran dihitung selesai kalau nilainya minimal ' + PASS + '%.</p><button class="btn blue sm" id="rt" type="button">Kerjakan latihan</button>') + '</div>' +
         '<div class="fc"><h2>Simpan lima kata ini</h2><p class="small">Ucapkan sekali lagi hari ini sebelum tidur, dan sekali lagi besok pagi.</p><div class="vlist two">' + keepW.map(function (v) { return vrow(code, v); }).join('') + '</div></div>' +
         '<div class="read bare">' + blocks(L, function (b) { return b[0] === 'tip' && (!(L.kana || []).length || !/class="box pron/.test(b[1])); }) + '</div>' +
-        (B.sample ? '<div class="cta"><h3>' + (lastFree ? 'Dua pelajaran gratis sudah selesai. Lanjutkan?' : 'Berikutnya di buku ini') + '</h3><ul class="nxl">' + (lastFree ? nx : O.filter(function (x) { return x.n > L.n; }).slice(0, 4)).map(function (x) { return '<li><b>' + x.n + '</b> ' + esc(x.title) + '</li>'; }).join('') + '</ul><p>Satu kode membuka ' + (B.total || 60) + ' pelajaran selama 30 hari. Dengan dua pelajaran sehari, satu buku selesai dalam sebulan. PDF bukunya jadi milikmu.</p><div class="ans"><a class="btn" href="' + buyUrl(code) + '" target="_blank" rel="noopener">Beli akses 1 bulan, Rp 110.000</a></div></div>' : '') +
+        (B.sample ? '<div class="cta"><h3>' + (lastFree ? 'Dua pelajaran gratis sudah selesai. Lanjutkan?' : 'Berikutnya di level ini') + '</h3><ul class="nxl">' + (lastFree ? nx : O.filter(function (x) { return x.n > L.n; }).slice(0, 4)).map(function (x) { return '<li><b>' + x.n + '</b> ' + esc(x.title) + '</li>'; }).join('') + '</ul><p>Satu kode membuka ' + (B.total || 60) + ' pelajaran selama 30 hari. Dengan dua pelajaran sehari, satu level selesai dalam sebulan. PDF materinya jadi milikmu.</p><div class="ans"><a class="btn" href="' + buyUrl(code) + '" target="_blank" rel="noopener">Beli akses 1 bulan, Rp 110.000</a></div></div>' : '') +
         '<div class="fc"><h3>Masih mau latihan?</h3><p class="small">Tidak wajib. Pilih satu kalau masih punya waktu.</p><div class="exs">' + Object.keys(EX).map(function (k) { return '<a class="btn ghost sm" href="#' + code + '/' + L.n + '/' + k + '">' + EX[k][0] + '</a>'; }).join('') + '</div></div>';
       var rt = p.querySelector('#rt'); if (rt) rt.onclick = function () { app.querySelectorAll('.fl-p button')[steps.length - 2].click(); };
     } });
@@ -765,7 +765,7 @@
       }).join('') + '</div></div>';
     }).join('');
     cards += '<div class="card lang-en"><div class="lang"><div class="flag">En</div><h3>Bahasa Inggris</h3></div><div class="books">' + Object.keys(EN).filter(function (c) { return !EN[c].old; }).map(function (c) { return '<div class="mb"><a href="#' + c + '"><b>' + esc(EN[c].t) + '</b><small>Belajar Mandiri</small></a></div>'; }).join('') + '</div></div>';
-    app.innerHTML = '<div class="lhead"><h1>Situs master</h1><p class="small">Satu kode untuk semua bahasa dan semua buku. Hari beruntun: <b>' + streak() + '</b></p></div><div class="grid wide">' + cards + '</div><p class="center mt"><button class="btn ghost sm" id="mo">Keluar dari mode master di perangkat ini</button></p>';
+    app.innerHTML = '<div class="lhead"><h1>Situs master</h1><p class="small">Satu kode untuk semua bahasa dan semua level. Hari beruntun: <b>' + streak() + '</b></p></div><div class="grid wide">' + cards + '</div><p class="center mt"><button class="btn ghost sm" id="mo">Keluar dari mode master di perangkat ini</button></p>';
     document.getElementById('mo').onclick = function () { lsDel('sg_master'); CATALOG.forEach(function (L) { L.books.forEach(function (b) { if (!lsGet('sg_acc_' + b.code, null)) cSet(b.code, null); }); }); Object.keys(EN).forEach(function (c) { if (!lsGet('sg_acc_' + c, null)) cSet(c, null); }); setTimeout(function () { location.hash = ''; location.reload(); }, 300); };
   }
 
@@ -912,14 +912,14 @@
   ];
   function testList() {
     document.title = 'Tes penempatan · salahgrammar';
-    app.innerHTML = '<div class="lhead"><h1>Tes penempatan</h1><p class="small">Sekitar 5 menit, gratis. Hasilnya: buku mana yang cocok untuk kamu.</p></div><section class="hero"><div class="lcs">' + CATALOG.filter(function (L) { return L.on && L.test; }).map(function (L) {
+    app.innerHTML = '<div class="lhead"><h1>Tes penempatan</h1><p class="small">Sekitar 5 menit, gratis. Hasilnya: level mana yang cocok untuk kamu.</p></div><section class="hero"><div class="lcs">' + CATALOG.filter(function (L) { return L.on && L.test; }).map(function (L) {
       return '<a class="lc lang-' + L.k + '" href="#' + L.test + '"><span class="flag">' + esc(L.flag) + '</span><b>' + esc(L.lang.replace('Bahasa ', '')) + '</b><small>Mulai tes</small></a>'; }).join('') + '</div></section>';
   }
   function testPage(which) {
     var FR = LX[which], TEST = FR ? FR.test : TEST_JP, NAME = FR ? FR.name : 'Bahasa Jepang';
     document.title = 'Tes penempatan ' + NAME + ' · salahgrammar';
     var qs = TEST.map(function (t) { var order = shuffle([0, 1, 2]); return { t: t, order: order }; });
-    app.innerHTML = '<div class="lhead"><h1>Tes penempatan ' + NAME + '</h1><p class="small">15 soal, sekitar 5 menit. Hasilnya: buku mana yang cocok untuk kamu. Kalau tidak tahu, pilih saja "Belum tahu" supaya hasilnya jujur.</p></div><div class="ex test">' +
+    app.innerHTML = '<div class="lhead"><h1>Tes penempatan ' + NAME + '</h1><p class="small">15 soal, sekitar 5 menit. Hasilnya: level mana yang cocok untuk kamu. Kalau tidak tahu, pilih saja "Belum tahu" supaya hasilnya jujur.</p></div><div class="ex test">' +
       qs.map(function (x, i) {
         return '<div class="q" data-i="' + i + '"><div class="stem">' + (i + 1) + '. ' + x.t.q + '</div><div class="opts">' + x.order.map(function (k) { return '<button class="opt" data-k="' + k + '">' + x.t.o[k] + '</button>'; }).join('') + '<button class="opt" data-k="-1" style="font-family:var(--ui);font-size:15px;color:var(--muted)">Belum tahu</button></div></div>';
       }).join('') + '</div><div class="center"><button class="btn blue" id="fin">Lihat hasil</button></div><div id="res"></div>';
@@ -933,18 +933,18 @@
       var lv = { 1: [0, 0], 2: [0, 0], 3: [0, 0], 4: [0, 0] }, score = 0;
       qs.forEach(function (x, i) { lv[x.t.lv][1]++; if (pick[i] === x.t.a) { lv[x.t.lv][0]++; score++; } });
       var rec, why;
-      if (lv[1][0] < 4) { rec = 'Bahasa Jepang Dasar'; why = 'Mulai dari awal: huruf hiragana dan katakana, salam, dan kalimat pertama. Buku Dasar dibuat untuk kamu.'; }
-      else if (lv[2][0] < 4) { rec = 'Bahasa Jepang Dasar'; why = 'Dasar kamu sudah ada. Buku Dasar akan merapikan tata bahasa N5–N4 (bentuk -te, bentuk biasa, ～たら) yang belum kuat.'; }
-      else if (lv[3][0] < 2) { rec = 'Bahasa Jepang Menengah'; why = 'Kamu sudah menguasai level N4. Lanjutkan ke buku Menengah (setara N3).'; }
-      else { rec = 'Bahasa Jepang Lanjut'; why = 'Kemampuan kamu sudah di atas N3. Buku Lanjut (setara N2) cocok untuk kamu.'; }
+      if (lv[1][0] < 4) { rec = 'Bahasa Jepang Dasar'; why = 'Mulai dari awal: huruf hiragana dan katakana, salam, dan kalimat pertama. Level Dasar dibuat untuk kamu.'; }
+      else if (lv[2][0] < 4) { rec = 'Bahasa Jepang Dasar'; why = 'Dasar kamu sudah ada. Level Dasar akan merapikan tata bahasa N5–N4 (bentuk -te, bentuk biasa, ～たら) yang belum kuat.'; }
+      else if (lv[3][0] < 2) { rec = 'Bahasa Jepang Menengah'; why = 'Kamu sudah menguasai level N4. Lanjutkan ke level Menengah (setara N3).'; }
+      else { rec = 'Bahasa Jepang Lanjut'; why = 'Kemampuan kamu sudah di atas N3. Level Lanjut (setara N2) cocok untuk kamu.'; }
       if (FR) {
         var wi = lv[1][0] < 4 ? 0 : lv[2][0] < 4 ? 1 : lv[3][0] < 3 ? 2 : 3;
         rec = FR.name + ' ' + ['Dasar', 'Dasar', 'Menengah', 'Lanjut'][wi]; why = FR.why[wi];
       }
       var res = document.getElementById('res');
-      res.innerHTML = '<div class="card result mt"><p class="small">Nilai kamu: ' + score + ' / ' + TEST.length + '</p><p style="margin:0">Buku yang cocok:</p><div class="lvl">' + rec + '</div><p>' + why + '</p>' +
-        (function () { var c = (FR ? which : 'jp') + (/Dasar/.test(rec) ? 1 : /Menengah/.test(rec) ? 2 : 3), bi = bookInfo(c); return bi && bi.ready ? '<a class="btn" href="#' + c + '/1">Coba Pelajaran 1 gratis</a> ' : '<p class="small">Buku ini segera terbit. DM <b>@salahgrammar</b> untuk masuk daftar tunggu.</p>'; })() +
-        '<a class="btn ghost" href="' + page(langOf(FR ? which : 'jp')) + '">Lihat buku dan harga</a><p class="small mt">Ingin hasil lebih baik? Belajar dengan buku sambil ikut kelas privat salahgrammar. DM Instagram @xspacebali atau TikTok @salahgrammar.</p></div>';
+      res.innerHTML = '<div class="card result mt"><p class="small">Nilai kamu: ' + score + ' / ' + TEST.length + '</p><p style="margin:0">Level yang cocok:</p><div class="lvl">' + rec + '</div><p>' + why + '</p>' +
+        (function () { var c = (FR ? which : 'jp') + (/Dasar/.test(rec) ? 1 : /Menengah/.test(rec) ? 2 : 3), bi = bookInfo(c); return bi && bi.ready ? '<a class="btn" href="#' + c + '/1">Coba Pelajaran 1 gratis</a> ' : '<p class="small">Level ini segera terbit. DM <b>@salahgrammar</b> untuk masuk daftar tunggu.</p>'; })() +
+        '<a class="btn ghost" href="' + page(langOf(FR ? which : 'jp')) + '">Lihat level dan harga</a><p class="small mt">Ingin hasil lebih baik? Belajar mandiri sambil ikut kelas privat salahgrammar. DM Instagram @xspacebali atau TikTok @salahgrammar.</p></div>';
       res.scrollIntoView({ behavior: 'smooth' });
     };
   }
