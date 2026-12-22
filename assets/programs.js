@@ -1,7 +1,7 @@
 /* English self-study programs (Belajar Mandiri). Public information only; the content comes from the server after a valid code. */
 (function (g) {
   var L = 'https://lynk.id/salahgrammar/';
-  var Y = 365, S = 'Rp 110.000', M = 'Rp 99.000';   // M = the 12 programs, per month (one code = 30 days)
+  var Y = 365, S = 'Rp 110.000', M = 'Rp 110.000';   // M = the 12 programs, per month (one code = 30 days)
   // the 12 unified programs, in the order of the English page (en1–en8 below: the earlier separate programs, kept only for people who already have a code)
   var P = {
     ie1: { t: 'IELTS Lengkap', tag: 'Simulasi ujian + interview speaking', pdf: 'IELTS-Lengkap.pdf', buy: L + 'mjx9gvegn0z6', price: M, days: 30, pages: 135, sub: 'Dari mengenal tesnya sampai simulasi penuh.', has: ['Panduan tes, skor, dan rencana belajar', 'Listening, Reading, Writing Task 1 dan 2, Speaking', 'Simulasi Academic lengkap: 80 soal, writing, dan speaking', '300 kata pengganti untuk skor tinggi dan 570 kata akademik'] },
