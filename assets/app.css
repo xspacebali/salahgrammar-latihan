@@ -330,3 +330,4 @@ h2.sec.first { margin-top: 22px; }
 /* during a simulation the clock stays on top, not the site header */
 html:has(.m-xb) .top { position: static; }
 .m-xb { top: 6px; }
+#shop .s { scroll-margin-top: 200px; }
