@@ -213,7 +213,7 @@
     document.title = 'Masukkan kode akses · salahgrammar';
     app.innerHTML = '<div class="panel"><h2>Masukkan kode akses</h2><p class="small">Contoh: JP1-AB12-CD34 atau IE1-AB12-CD34. Kode ada di email pembelian Anda.</p>' +
       '<form class="field" id="f"><input id="c" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="JP1-XXXX-XXXX" aria-label="Kode akses"><button class="btn blue">Buka</button></form>' +
-      '<div id="m"></div><p class="small mt">Satu kode berlaku untuk 2 perangkat. Masa aktif 12 bulan sejak pertama dipakai (program bulanan: 30 hari). Jangan pakai mode penyamaran (incognito), supaya perangkat Anda tetap dikenali.</p></div>';
+      '<div id="m"></div><p class="small mt">Satu kode berlaku untuk 2 perangkat. Masa aktifnya dihitung sejak kode pertama dipakai: 30 hari untuk program bulanan, 12 bulan untuk buku bahasa lain. Jangan pakai mode penyamaran (incognito), supaya perangkat Anda tetap dikenali.</p></div>';
     var f = document.getElementById('f'), m = document.getElementById('m');
     f.addEventListener('submit', function (e) {
       e.preventDefault();
