@@ -944,7 +944,7 @@
       var res = document.getElementById('res');
       res.innerHTML = '<div class="card result mt"><p class="small">Nilai kamu: ' + score + ' / ' + TEST.length + '</p><p style="margin:0">Buku yang cocok:</p><div class="lvl">' + rec + '</div><p>' + why + '</p>' +
         (function () { var c = (FR ? which : 'jp') + (/Dasar/.test(rec) ? 1 : /Menengah/.test(rec) ? 2 : 3), bi = bookInfo(c); return bi && bi.ready ? '<a class="btn" href="#' + c + '/1">Coba Pelajaran 1 gratis</a> ' : '<p class="small">Buku ini segera terbit. DM <b>@salahgrammar</b> untuk masuk daftar tunggu.</p>'; })() +
-        '<a class="btn ghost" href="' + page(langOf(FR ? which : 'jp')) + '">Lihat buku dan harga</a><p class="small mt">Ingin lebih cepat? Belajar dengan buku sambil ikut kelas privat salahgrammar. DM Instagram @xspacebali atau TikTok @salahgrammar.</p></div>';
+        '<a class="btn ghost" href="' + page(langOf(FR ? which : 'jp')) + '">Lihat buku dan harga</a><p class="small mt">Ingin hasil lebih baik? Belajar dengan buku sambil ikut kelas privat salahgrammar. DM Instagram @xspacebali atau TikTok @salahgrammar.</p></div>';
       res.scrollIntoView({ behavior: 'smooth' });
     };
   }

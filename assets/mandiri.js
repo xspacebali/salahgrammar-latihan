@@ -70,11 +70,11 @@
 
   // ---------- the private-class label (quiet, at the end of a lesson or a simulation) ----------
   var NOTE = {
-    writing: 'Tulisanmu perlu mata kedua. Di kelas privat intensif, tutor mengoreksi setiap kalimat dan menjelaskan alasannya.',
-    speaking: 'Speaking paling cepat naik kalau ada lawan bicara. Di kelas privat intensif, kamu berlatih langsung dan dikoreksi saat itu juga.',
-    any: ['Hasil terbaik datang dari dua hal: latihan mandiri setiap hari, dan koreksi langsung di kelas privat intensif.', 'Ada bagian yang belum jelas? Bawa ke kelas privat intensif, lalu bahas satu per satu dengan tutor.', 'Belajar mandiri membangun kebiasaan. Kelas privat intensif mempercepat hasilnya, karena materinya disesuaikan dengan targetmu.', 'Punya tenggat tes atau interview? Kelas privat intensif membantu kamu fokus ke bagian yang paling lemah.']
+    writing: 'Tulisanmu perlu mata kedua. Di kelas privat, tutor mengoreksi setiap kalimat dan menjelaskan alasannya.',
+    speaking: 'Speaking paling baik dilatih dengan lawan bicara. Di kelas privat, kamu berlatih langsung dan dikoreksi saat itu juga.',
+    any: ['Hasil terbaik datang dari dua hal: latihan mandiri setiap hari, dan koreksi langsung di kelas privat.', 'Ada bagian yang belum jelas? Bawa ke kelas privat, lalu bahas satu per satu dengan tutor.', 'Belajar mandiri membangun kebiasaan. Kelas privat membuat hasilnya lebih baik, karena materinya disesuaikan dengan targetmu.', 'Punya tenggat tes atau interview? Kelas privat membantu kamu fokus ke bagian yang paling lemah.']
   };
-  function pv(kind, i) { var t = NOTE[kind]; if (typeof t !== 'string') t = NOTE.any[(i || 0) % 4]; return '<aside class="m-pv"><div><b>Kelas privat intensif</b><p>' + t + '</p></div><a href="#privat">Daftar kelas privat di sini</a></aside>'; }
+  function pv(kind, i) { var t = NOTE[kind]; if (typeof t !== 'string') t = NOTE.any[(i || 0) % 4]; return '<aside class="m-pv"><div><b>Kelas privat</b><p>' + t + '</p></div><a href="#privat">Daftar kelas privat di sini</a></aside>'; }
 
   // ---------- program home ----------
   function flat() { var a = []; B.modules.forEach(function (M, mi) { M.lessons.forEach(function (L, li) { a.push({ L: L, m: mi, l: li }); }); }); return a; }
