@@ -22,7 +22,7 @@
   var CATALOG = [
     { k: 'en', lang: 'Bahasa Inggris', flag: 'En', on: true, blurb: 'Kelas privat, ebook, TOEFL, IELTS, dan interview kerja.', books: [], ext: SHOP + '#inggris' },
     card('fr'),
-    { k: 'jp', lang: 'Bahasa Jepang', flag: '日', on: true, test: 'tes', blurb: 'Untuk kerja, magang, dan kuliah di Jepang. Huruf kana, percakapan kerja, dan budaya.',
+    { k: 'jp', lang: 'Bahasa Jepang', flag: '日', on: true, test: 'tes-jp', blurb: 'Untuk kerja, magang, dan kuliah di Jepang. Huruf kana, percakapan kerja, dan budaya.',
       books: [
         { code: 'jp1', title: 'Bahasa Jepang Dasar', level: 'setara N5–N4', ready: true },
         { code: 'jp2', title: 'Bahasa Jepang Menengah', level: 'setara N3', ready: true },
@@ -171,7 +171,8 @@
     if (h === 'kode') return codePage();
     if (h === 'master') return master() ? masterPage() : codePage();
     if ((m = h.match(/^([a-z]{2}\d)\/workout$/))) return workoutPage(m[1]);
-    if (h === 'tes') return testPage('jp');
+    if (h === 'tes') return testList();
+    if (h === 'tes-jp') return testPage('jp');
     if ((m = h.match(/^tes-(\w\w)$/)) && isOn(m[1])) return testPage(m[1]);
     if ((m = h.match(/^sertifikat-(\w+)$/))) return certPage(m[1]);
     if ((m = h.match(/^(\w+)\/(\d+)(?:\/(\w+))?$/))) return lessonPage(m[1], +m[2], m[3]);
@@ -758,6 +759,11 @@
     { q: '<span class="jp">けいけんが ない( )、この しごとは むずかしい。</span> (tanpa pengalaman)', o: ['<span class="jp">と</span>', '<span class="jp">のに</span>', '<span class="jp">ように</span>'], a: 0, lv: 4 },
     { q: '<span class="jp">かれは にほんに 10ねん すんでいる( )、にほんごが うまい。</span>', o: ['<span class="jp">だけあって</span>', '<span class="jp">わりに</span>', '<span class="jp">くせに</span>'], a: 0, lv: 4 }
   ];
+  function testList() {
+    document.title = 'Tes penempatan · salahgrammar';
+    app.innerHTML = '<div class="lhead"><h1>Tes penempatan</h1><p class="small">Sekitar 5 menit, gratis. Hasilnya: buku mana yang cocok untuk Anda.</p></div><section class="hero"><div class="lcs">' + CATALOG.filter(function (L) { return L.on && L.test; }).map(function (L) {
+      return '<a class="lc lang-' + L.k + '" href="#' + L.test + '"><span class="flag">' + esc(L.flag) + '</span><b>' + esc(L.lang.replace('Bahasa ', '')) + '</b><small>Mulai tes</small></a>'; }).join('') + '</div></section>';
+  }
   function testPage(which) {
     var FR = LX[which], TEST = FR ? FR.test : TEST_JP, NAME = FR ? FR.name : 'Bahasa Jepang';
     document.title = 'Tes penempatan ' + NAME + ' · salahgrammar';
