@@ -164,7 +164,7 @@
 
   // ---------- router ----------
   function route() {
-    player.pause(); queue = [];
+    player.pause(); queue = []; if (window.SG_MANDIRI) SG_MANDIRI.stop();
     var h = decodeURIComponent(location.hash.replace(/^#/, ''));
     document.body.classList.toggle('fr', isFr(h.replace(/^(tes-|sertifikat-)/, '')));
     var lk = (h.replace(/^(tes-|sertifikat-)/, '').match(/^([a-z]{2})(\d|$)/) || [])[1];
@@ -179,7 +179,7 @@
     if (h === 'tes-jp') return testPage('jp');
     if ((m = h.match(/^tes-(\w\w)$/)) && isOn(m[1])) return testPage(m[1]);
     if ((m = h.match(/^sertifikat-(\w+)$/))) return certPage(m[1]);
-    if ((m = h.match(/^(en\d)(?:\/(\d))?$/))) return programPage(m[1], +m[2] || 0);
+    if ((m = h.match(/^([a-z]{2}\d)(?:\/(.*))?$/)) && isP(m[1])) return programPage(m[1], m[2] || '');
     if ((m = h.match(/^(\w+)\/(\d+)(?:\/(\w+))?$/))) return lessonPage(m[1], +m[2], m[3]);
     if ((m = h.match(/^([a-z]{2}\d)$/))) return bookPage(m[1]);
     home();
@@ -211,7 +211,7 @@
 
   function codePage() {
     document.title = 'Masukkan kode akses · salahgrammar';
-    app.innerHTML = '<div class="panel"><h2>Masukkan kode akses</h2><p class="small">Contoh: JP1-AB12-CD34 atau EN1-AB12-CD34. Kode ada di email pembelian Anda.</p>' +
+    app.innerHTML = '<div class="panel"><h2>Masukkan kode akses</h2><p class="small">Contoh: JP1-AB12-CD34 atau IE1-AB12-CD34. Kode ada di email pembelian Anda.</p>' +
       '<form class="field" id="f"><input id="c" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="JP1-XXXX-XXXX" aria-label="Kode akses"><button class="btn blue">Buka</button></form>' +
       '<div id="m"></div><p class="small mt">Satu kode berlaku untuk 2 perangkat. Masa aktif 12 bulan sejak pertama dipakai (program bulanan: 30 hari). Jangan pakai mode penyamaran (incognito), supaya perangkat Anda tetap dikenali.</p></div>';
     var f = document.getElementById('f'), m = document.getElementById('m');
@@ -257,18 +257,20 @@
   }
 
   // ---------- English self-study programs ----------
-  function programPage(code, part) {
+  function programPage(code, path) {
     var E = EN[code]; if (!E) return home();
     document.title = E.t + ' · salahgrammar';
-    app.innerHTML = '<p class="small">Memuat…</p>';
+    if (!mem[code]) app.innerHTML = '<p class="small">Memuat…</p>';
     loadBook(code).then(function (B) {
+      if (location.hash.slice(1, 4) !== code) return;
+      if (B && B.type === 'prog2') return SG_MANDIRI.open(app, B, E, path, { base: BASE, pdfBtn: pdfBtn, wirePdf: wirePdf });
       if (!B || !B.parts) {
-        app.innerHTML = '<a class="crumb" href="#inggris">← Bahasa Inggris</a><section class="bh lang-en"><span class="flag">En</span><div class="grow"><h1>' + esc(E.t) + '</h1><p>' + esc(E.sub) + '</p><p class="lv">Belajar Mandiri · web + PDF ' + E.pages + ' halaman · akses ' + (E.days > 60 ? '12 bulan' : E.days + ' hari') + '</p><div class="ans"><a class="btn" href="' + E.buy + '" target="_blank" rel="noopener">Beli kode akses ' + E.price + '</a><a class="btn outl" href="#kode">Saya punya kode</a></div></div></section>' +
+        app.innerHTML = '<a class="crumb" href="#mandiri">← Belajar mandiri</a><section class="bh lang-en"><span class="flag">En</span><div class="grow"><h1>' + esc(E.t) + '</h1><p>' + esc(E.sub) + '</p><p class="lv">Belajar Mandiri · web + PDF ' + E.pages + ' halaman · akses ' + (E.days > 60 ? '12 bulan' : E.days + ' hari') + '</p><div class="ans"><a class="btn" href="' + E.buy + '" target="_blank" rel="noopener">Beli kode akses ' + E.price + '</a><a class="btn outl" href="#kode">Saya punya kode</a></div></div></section>' +
           '<div class="panel"><h3>Isinya</h3><ul class="has">' + E.has.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '<li>PDF untuk diunduh dan dibaca tanpa internet</li></ul></div>' +
           '<div class="tipbox"><b>Hasil terbaik: gabungkan dengan kelas privat.</b> Kamu latihan sendiri di sini setiap hari, lalu tutor mengoreksi langsung di kelas. <a href="#privat">Lihat kelas privat</a></div>';
         return;
       }
-      part = B.parts[part] ? part : 0;
+      var part = B.parts[+path] ? +path : 0;
       app.innerHTML = '<div class="ptop"><div><a class="crumb" href="#inggris">← Bahasa Inggris</a><h1>' + esc(E.t) + '</h1></div><div class="ans">' + pdfBtn(B, 'ghost') + '<button class="btn" id="pf">Layar penuh</button></div></div>' +
         (B.parts.length > 1 ? '<nav class="ptabs">' + B.parts.map(function (p, i) { return '<a href="#' + code + '/' + i + '"' + (i === part ? ' class="on" aria-current="page"' : '') + '>' + esc(p.t) + '</a>'; }).join('') + '</nav>' : '') +
         '<div class="pbox"><iframe title="' + esc(E.t) + '" allow="microphone; autoplay"></iframe><button class="btn sm" id="px">Tutup layar penuh</button></div>';
@@ -651,7 +653,7 @@
         return '<div class="mb"><a href="#' + b.code + '"><b>' + esc(b.title) + '</b><small>' + dc + ' / 60 selesai · ' + esc(b.level) + '</small></a><div class="bar"><i style="width:' + Math.round(dc / .6) + '%"></i></div><div class="ans"><a class="btn sm" href="#' + b.code + '/' + nx + '">' + (dc ? 'Lanjut' : 'Mulai') + ' pelajaran ' + nx + '</a><a class="btn ghost sm" href="#' + b.code + '/workout">Workout</a></div></div>';
       }).join('') + '</div></div>';
     }).join('');
-    cards += '<div class="card lang-en"><div class="lang"><div class="flag">En</div><h3>Bahasa Inggris</h3></div><div class="books">' + Object.keys(EN).map(function (c) { return '<div class="mb"><a href="#' + c + '"><b>' + esc(EN[c].t) + '</b><small>Belajar Mandiri</small></a></div>'; }).join('') + '</div></div>';
+    cards += '<div class="card lang-en"><div class="lang"><div class="flag">En</div><h3>Bahasa Inggris</h3></div><div class="books">' + Object.keys(EN).filter(function (c) { return !EN[c].old; }).map(function (c) { return '<div class="mb"><a href="#' + c + '"><b>' + esc(EN[c].t) + '</b><small>Belajar Mandiri</small></a></div>'; }).join('') + '</div></div>';
     app.innerHTML = '<div class="lhead"><h1>Situs master</h1><p class="small">Satu kode untuk semua bahasa dan semua buku. Hari beruntun: <b>' + streak() + '</b></p></div><div class="grid wide">' + cards + '</div><p class="center mt"><button class="btn ghost sm" id="mo">Keluar dari mode master di perangkat ini</button></p>';
     document.getElementById('mo').onclick = function () { lsDel('sg_master'); CATALOG.forEach(function (L) { L.books.forEach(function (b) { if (!lsGet('sg_acc_' + b.code, null)) cSet(b.code, null); }); }); Object.keys(EN).forEach(function (c) { if (!lsGet('sg_acc_' + c, null)) cSet(c, null); }); setTimeout(function () { location.hash = ''; location.reload(); }, 300); };
   }
