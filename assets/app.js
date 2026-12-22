@@ -353,7 +353,7 @@
   }
   function dlgHtml(code, lines) {
     return lines.map(function (d) {
-      if (d.scene) return '<p class="scene">' + esc(d.scene) + '</p>';
+      if (d.scene) return '<p class="scene">' + d.scene + '</p>';
       return '<div class="line' + (/^(Rina|Dimas|Sari|Bayu|Ayu|Raka)$/.test(d.who) ? ' me' : '') + '"><div class="who">' + esc(d.who) + '</div>' + exRow(code, d) + '</div>';
     }).join('');
   }
@@ -660,7 +660,7 @@
         var stem = e.type === 'dengar' ? playBtn(code, it.a, 'Putar soal') + ' <span class="small">Dengarkan, lalu ketik' + (isFr(code) ? '' : ' (hiragana atau romaji)') + '</span>' : '<span class="jp">' + (it.q || '') + '</span>';
         return '<div class="q" data-k="' + e.type + '" id="' + id + '"><div class="stem" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">' + (qi + 1) + '. ' + stem + '</div><form class="ans"><input autocomplete="off" autocapitalize="off" spellcheck="false" lang="' + (isFr(code) ? 'fr' : 'ja') + '" placeholder="Ketik jawaban…"><button class="btn sm">Periksa</button></form><div class="fb"></div></div>';
       }).join('');
-      return '<div class="ex" data-ei="' + ei + '"><h3>' + esc(e.instr) + '</h3>' + qs + '</div>';
+      return '<div class="ex" data-ei="' + ei + '"><h3>' + e.instr + '</h3>' + qs + '</div>';
     }).join('');
     pane.innerHTML = (isFr(code) ? '<p class="small">' + lx(code).hint + ' Nilai tersimpan di perangkat ini.</p>' : '<p class="small">Boleh menjawab dengan huruf Jepang atau romaji (misalnya <i>tabemasu</i>). Nilai tersimpan di perangkat ini.</p>') + blocks + '<div class="score" id="sc"><b>0%</b><span>Jawab semua soal untuk menyimpan nilai. Lulus: ' + PASS + '%.</span></div>';
     var sc = document.getElementById('sc');
