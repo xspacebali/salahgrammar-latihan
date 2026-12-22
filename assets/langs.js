@@ -4,7 +4,7 @@
   function T(l) { return function (t) { return '<span class="jp" lang="' + l + '">' + t + '</span>'; }; }
   var F, S = {};
   F = T('fr');
-  S.fr = { bcp: 'fr-FR', name: 'Bahasa Prancis', flag: 'Fr', levels: ['setara A1–A2', 'setara B1', 'setara B2'], ready: false,
+  S.fr = { bcp: 'fr-FR', name: 'Bahasa Prancis', flag: 'Fr', levels: ['setara A1–A2', 'setara B1', 'setara B2'], ready: true,
     blurb: 'Untuk kuliah, kerja, dan tinggal di Prancis. Cara baca dengan ejaan Indonesia, percakapan, dan budaya.',
     hint: 'Huruf besar dan tanda baca tidak dinilai. Kalau HP Anda tidak punya é, è, ç: tekan lama huruf e atau c.',
     why: ['Mulai dari awal: bunyi, salam, dan kalimat pertama. Buku Dasar dibuat untuk Anda.',
@@ -54,5 +54,5 @@
     { q: F('We gaan, ___ het regent.'), o: [F('tenzij'), F('mits niet'), F('behalve')], a: 0, lv: 4 }
     ] };
   window.SG_LANGS = S;
-  window.SG_BUY = { jp1: 'https://lynk.id/salahgrammar/r3k1mxrer5v0', jp2: 'https://lynk.id/salahgrammar/znx4m9d1ryw3', jp3: 'https://lynk.id/salahgrammar/3xedl44kljm9' };   // Lynk product pages
+  window.SG_BUY = { jp1: 'https://lynk.id/salahgrammar/r3k1mxrer5v0', jp2: 'https://lynk.id/salahgrammar/znx4m9d1ryw3', jp3: 'https://lynk.id/salahgrammar/3xedl44kljm9', fr1: 'https://lynk.id/salahgrammar/9vk5mxl69vkw', fr2: 'https://lynk.id/salahgrammar/4xe2jdd032xl', fr3: 'https://lynk.id/salahgrammar/7me8z55rk814' };   // Lynk product pages
 })();
