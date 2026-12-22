@@ -9,6 +9,8 @@
   var RECHECK_DAYS = 7;
 
   var LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  var EN = window.SG_EN || {};   // assets/programs.js: English self-study programs
+  function isP(code) { return !!EN[code]; }
   var LX = window.SG_LANGS || {};   // assets/langs.js: every language except Japanese; ready:true there = on sale
   function lx(code) { return LX[String(code || '').slice(0, 2)]; }
   function master() { try { return JSON.parse(localStorage.getItem('sg_master') || 'null'); } catch (e) { return null; } }   // one code for every book (creator only)
@@ -55,7 +57,7 @@
   applyPref();
 
   var mem = {};   // book code -> content
-  var CONTENT_V = 2;   // raise when the book content changes: buyers' browsers then download it again
+  var CONTENT_V = 3;   // raise when the book content changes: buyers' browsers then download it again
   function access(code) {
     var a = lsGet('sg_acc_' + code, null), m = a ? null : master();
     return a || (m ? { code: m.code, master: 1, checked: (m.seen || {})[code], v: (m.ver || {})[code] } : null);
@@ -118,7 +120,7 @@
     var acc = access(code);
     if (!acc) return sample(code);
     return cGet(code).then(function (cached) {
-      var cur = cached && acc.v === CONTENT_V;
+      var cur = cached && acc.v === CONTENT_V && cached.pdf;
       if (cur && acc.checked && (Date.now() - acc.checked) < RECHECK_DAYS * 864e5) return keep(code, cached);
       return call({ action: 'open', code: acc.code, device: device(), book: code, light: !!cur }).then(function (r) {
         if (r.ok && r.book === code) { var c = r.content || cached; saveAccess(code, acc); cSet(code, c); return keep(code, c); }
@@ -131,6 +133,7 @@
   // text of every clip, for the device voice when a recording is not there yet
   var TXT = {};
   function texts(code, B) {
+    if (!B || !B.lessons) return;
     var t = TXT[code] = TXT[code] || {};
     B.lessons.forEach(function (L) {
       ['vocab', 'examples', 'dialogue'].forEach(function (k) { (L[k] || []).forEach(function (x) { if (x.a) t[x.a] = x.kana || x.plain; }); });
@@ -146,6 +149,7 @@
   }
   var samples = {};
   function sample(code) {
+    if (isP(code)) return Promise.resolve(null);
     if (samples[code]) return Promise.resolve(samples[code]);
     return fetch(BASE + 'data/' + code + '-sample.json').then(function (r) { if (!r.ok) throw new Error('nosample'); return r.json(); }).then(function (j) { samples[code] = j; texts(code, j); return j; });
   }
@@ -175,6 +179,7 @@
     if (h === 'tes-jp') return testPage('jp');
     if ((m = h.match(/^tes-(\w\w)$/)) && isOn(m[1])) return testPage(m[1]);
     if ((m = h.match(/^sertifikat-(\w+)$/))) return certPage(m[1]);
+    if ((m = h.match(/^(en\d)(?:\/(\d))?$/))) return programPage(m[1], +m[2] || 0);
     if ((m = h.match(/^(\w+)\/(\d+)(?:\/(\w+))?$/))) return lessonPage(m[1], +m[2], m[3]);
     if ((m = h.match(/^([a-z]{2}\d)$/))) return bookPage(m[1]);
     home();
@@ -191,7 +196,8 @@
       var n = nextLesson(b.code, 60), dc = doneCount(b.code, 60);
       h += '<div class="mine lang-' + L.k + '"><span class="flag">' + esc(L.flag) + '</span><div class="grow"><b>' + esc(b.title) + '</b><small>' + dc + ' dari 60 pelajaran selesai</small><div class="bar"><i style="width:' + Math.round(dc / .6) + '%"></i></div></div><a class="btn" href="#' + b.code + '/' + n + '">' + (dc ? 'Lanjut' : 'Mulai') + ' pelajaran ' + n + '</a></div>';
     }); });
-    return h ? '<h2 class="sec first">Buku Anda</h2>' + h : '';
+    Object.keys(EN).forEach(function (c) { if (access(c)) h += '<div class="mine lang-en"><span class="flag">En</span><div class="grow"><b>' + esc(EN[c].t) + '</b><small>Program Belajar Mandiri</small></div><a class="btn" href="#' + c + '">Buka</a></div>'; });
+    return h ? '<h2 class="sec first">Milik Anda</h2>' + h : '';
   }
 
   // ---------- pages ----------
@@ -205,9 +211,9 @@
 
   function codePage() {
     document.title = 'Masukkan kode akses · salahgrammar';
-    app.innerHTML = '<div class="panel"><h2>Masukkan kode akses</h2><p class="small">Contoh: JP1-AB12-CD34. Kode ada di email pembelian Anda.</p>' +
+    app.innerHTML = '<div class="panel"><h2>Masukkan kode akses</h2><p class="small">Contoh: JP1-AB12-CD34 atau EN1-AB12-CD34. Kode ada di email pembelian Anda.</p>' +
       '<form class="field" id="f"><input id="c" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="JP1-XXXX-XXXX" aria-label="Kode akses"><button class="btn blue">Buka</button></form>' +
-      '<div id="m"></div><p class="small mt">Satu kode berlaku untuk 2 perangkat, selama 12 bulan sejak pertama dipakai. Jangan pakai mode penyamaran (incognito), supaya perangkat Anda tetap dikenali.</p></div>';
+      '<div id="m"></div><p class="small mt">Satu kode berlaku untuk 2 perangkat. Masa aktif 12 bulan sejak pertama dipakai (program bulanan: 30 hari). Jangan pakai mode penyamaran (incognito), supaya perangkat Anda tetap dikenali.</p></div>';
     var f = document.getElementById('f'), m = document.getElementById('m');
     f.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -224,12 +230,55 @@
           return;
         }
         var t = { invalid: 'Kode tidak ditemukan. Periksa lagi huruf dan angkanya.', disabled: 'Kode ini sudah dinonaktifkan. Hubungi kami lewat DM.',
-          devices: 'Kode ini sudah dipakai di 2 perangkat. Kalau Anda ganti HP, DM kami untuk mereset kode.', expired: 'Masa akses 12 bulan untuk kode ini sudah habis. DM @salahgrammar untuk perpanjangan.',
+          devices: 'Kode ini sudah dipakai di 2 perangkat. Kalau Anda ganti HP, DM kami untuk mereset kode.', expired: 'Masa akses kode ini sudah habis. Beli lagi di Lynk untuk mendapat kode baru.',
           noserver: 'Server latihan belum aktif. Coba lagi nanti.' }[r.error] || 'Ada gangguan. Coba lagi sebentar lagi.';
         m.innerHTML = '<p class="msg err">' + t + '</p>';
       }).catch(function () { m.innerHTML = '<p class="msg err">Tidak bisa terhubung. Periksa internet Anda lalu coba lagi.</p>'; });
     });
   }
+
+  // ---------- PDF: stored encrypted, the key comes with the paid content ----------
+  function b64(s) { return Uint8Array.from(atob(s), function (c) { return c.charCodeAt(0); }); }
+  function pdfBtn(B, cls) { return B && B.pdf && B.pdf.f ? '<button class="btn ' + (cls || 'outl') + '" data-pdf>Unduh PDF <small>' + String(B.pdf.mb).replace('.', ',') + ' MB</small></button>' : ''; }
+  function wirePdf(B) {
+    app.querySelectorAll('[data-pdf]').forEach(function (btn) {
+      var label = btn.innerHTML;
+      btn.onclick = function () {
+        btn.disabled = true; btn.textContent = 'Menyiapkan PDF…';
+        fetch(BASE + 'pdf/' + B.pdf.f).then(function (r) { if (!r.ok) throw new Error('pdf'); return r.arrayBuffer(); })
+          .then(function (buf) { return crypto.subtle.importKey('raw', b64(B.pdf.k), 'AES-GCM', false, ['decrypt']).then(function (k) { return crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(B.pdf.iv) }, k, buf); }); })
+          .then(function (pdf) {
+            var a = document.createElement('a'), u = URL.createObjectURL(new Blob([pdf], { type: 'application/pdf' }));
+            a.href = u; a.download = B.pdf.n; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 60000);
+            btn.disabled = false; btn.innerHTML = label;
+          }).catch(function () { btn.disabled = false; btn.textContent = 'Gagal, coba lagi'; });
+      };
+    });
+  }
+
+  // ---------- English self-study programs ----------
+  function programPage(code, part) {
+    var E = EN[code]; if (!E) return home();
+    document.title = E.t + ' · salahgrammar';
+    app.innerHTML = '<p class="small">Memuat…</p>';
+    loadBook(code).then(function (B) {
+      if (!B || !B.parts) {
+        app.innerHTML = '<a class="crumb" href="#inggris">← Bahasa Inggris</a><section class="bh lang-en"><span class="flag">En</span><div class="grow"><h1>' + esc(E.t) + '</h1><p>' + esc(E.sub) + '</p><p class="lv">Belajar Mandiri · web + PDF ' + E.pages + ' halaman · akses ' + (E.days > 60 ? '12 bulan' : E.days + ' hari') + '</p><div class="ans"><a class="btn" href="' + E.buy + '" target="_blank" rel="noopener">Beli kode akses ' + E.price + '</a><a class="btn outl" href="#kode">Saya punya kode</a></div></div></section>' +
+          '<div class="panel"><h3>Isinya</h3><ul class="has">' + E.has.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '<li>PDF untuk diunduh dan dibaca tanpa internet</li></ul></div>' +
+          '<div class="tipbox"><b>Hasil terbaik: gabungkan dengan kelas privat.</b> Kamu latihan sendiri di sini setiap hari, lalu tutor mengoreksi langsung di kelas. <a href="#privat">Lihat kelas privat</a></div>';
+        return;
+      }
+      part = B.parts[part] ? part : 0;
+      app.innerHTML = '<div class="ptop"><div><a class="crumb" href="#inggris">← Bahasa Inggris</a><h1>' + esc(E.t) + '</h1></div><div class="ans">' + pdfBtn(B, 'ghost') + '<button class="btn" id="pf">Layar penuh</button></div></div>' +
+        (B.parts.length > 1 ? '<nav class="ptabs">' + B.parts.map(function (p, i) { return '<a href="#' + code + '/' + i + '"' + (i === part ? ' class="on" aria-current="page"' : '') + '>' + esc(p.t) + '</a>'; }).join('') + '</nav>' : '') +
+        '<div class="pbox"><iframe title="' + esc(E.t) + '" allow="microphone; autoplay"></iframe><button class="btn sm" id="px">Tutup layar penuh</button></div>';
+      app.querySelector('iframe').srcdoc = B.parts[part].html;
+      var box = app.querySelector('.pbox');
+      document.getElementById('pf').onclick = function () { box.classList.add('full'); }; document.getElementById('px').onclick = function () { box.classList.remove('full'); };
+      wirePdf(B);
+    });
+  }
+  window.addEventListener('message', function (e) { if (e.data && e.data.sgPart != null && /^#en\d/.test(location.hash)) location.hash = location.hash.slice(1, 4) + '/' + (+e.data.sgPart || 0); });
 
   function buyUrl(code) { return (window.SG_BUY || {})[code] || '#'; }
   function previewBlock(code, B) {
@@ -255,10 +304,11 @@
       var LG = langOf(code), nx = nextLesson(code, total), sub = ((window.SG_UNITS || {})[code] || {}).sub || '';
       app.innerHTML = '<a class="crumb" href="' + page(LG) + '">← ' + esc(LG.lang) + '</a><section class="bh lang-' + LG.k + '"><span class="flag">' + esc(LG.flag) + '</span><div class="grow"><h1>' + esc(B.title) + '</h1><p>' + esc(sub) + '</p><p class="lv">' + esc(info.level) + ' · ' + total + ' pelajaran · 6 unit</p>' +
         (full ? '<div class="bar" aria-label="Kemajuan"><i style="width:' + Math.round(dc / total * 100) + '%"></i></div><p class="lv">' + dc + ' dari ' + total + ' pelajaran selesai (nilai minimal ' + PASS + '%)</p>' : '') +
-        '<div class="ans">' + (full ? (dc >= total ? '<a class="btn" href="#sertifikat-' + code + '">Ambil sertifikat</a>' : '<a class="btn" href="#' + code + '/' + nx + '">' + (dc ? 'Lanjut' : 'Mulai') + ' pelajaran ' + nx + '</a>') + '<a class="btn outl" href="#' + code + '/workout">Workout harian</a>'
+        '<div class="ans">' + (full ? (dc >= total ? '<a class="btn" href="#sertifikat-' + code + '">Ambil sertifikat</a>' : '<a class="btn" href="#' + code + '/' + nx + '">' + (dc ? 'Lanjut' : 'Mulai') + ' pelajaran ' + nx + '</a>') + '<a class="btn outl" href="#' + code + '/workout">Workout harian</a>' + pdfBtn(B)
           : '<a class="btn" href="' + buyUrl(code) + '" target="_blank" rel="noopener">Beli akses 1 tahun</a><a class="btn outl" href="#kode">Saya punya kode</a>') + '</div></div></section>' +
         '<nav class="lvls" aria-label="Buku lain">' + LG.books.map(function (b) { return '<a href="#' + b.code + '"' + (b.code === code ? ' class="on" aria-current="page"' : '') + '><b>' + esc(b.title.split(' ').pop()) + '</b><small>' + esc(b.level) + '</small></a>'; }).join('') + '</nav>' +
-        (full ? '' : previewBlock(code, B) + '<p class="msg">Pelajaran ' + B.lessons.map(function (L) { return L.n; }).join(' dan ') + ' gratis untuk semua orang. Satu kode membuka semua ' + total + ' pelajaran buku ini selama 12 bulan.</p>') + html;
+        (full ? '' : previewBlock(code, B) + '<p class="msg">Pelajaran ' + B.lessons.map(function (L) { return L.n; }).join(' dan ') + ' gratis untuk semua orang. Satu kode membuka semua ' + total + ' pelajaran buku ini selama 12 bulan, plus PDF bukunya untuk diunduh.</p>') + html;
+      wirePdf(B);
     }).catch(function () { app.innerHTML = '<p class="msg err">Tidak bisa memuat buku. Coba muat ulang halaman.</p>'; });
   }
 
@@ -601,8 +651,9 @@
         return '<div class="mb"><a href="#' + b.code + '"><b>' + esc(b.title) + '</b><small>' + dc + ' / 60 selesai · ' + esc(b.level) + '</small></a><div class="bar"><i style="width:' + Math.round(dc / .6) + '%"></i></div><div class="ans"><a class="btn sm" href="#' + b.code + '/' + nx + '">' + (dc ? 'Lanjut' : 'Mulai') + ' pelajaran ' + nx + '</a><a class="btn ghost sm" href="#' + b.code + '/workout">Workout</a></div></div>';
       }).join('') + '</div></div>';
     }).join('');
+    cards += '<div class="card lang-en"><div class="lang"><div class="flag">En</div><h3>Bahasa Inggris</h3></div><div class="books">' + Object.keys(EN).map(function (c) { return '<div class="mb"><a href="#' + c + '"><b>' + esc(EN[c].t) + '</b><small>Belajar Mandiri</small></a></div>'; }).join('') + '</div></div>';
     app.innerHTML = '<div class="lhead"><h1>Situs master</h1><p class="small">Satu kode untuk semua bahasa dan semua buku. Hari beruntun: <b>' + streak() + '</b></p></div><div class="grid wide">' + cards + '</div><p class="center mt"><button class="btn ghost sm" id="mo">Keluar dari mode master di perangkat ini</button></p>';
-    document.getElementById('mo').onclick = function () { lsDel('sg_master'); CATALOG.forEach(function (L) { L.books.forEach(function (b) { if (!lsGet('sg_acc_' + b.code, null)) cSet(b.code, null); }); }); setTimeout(function () { location.hash = ''; location.reload(); }, 300); };
+    document.getElementById('mo').onclick = function () { lsDel('sg_master'); CATALOG.forEach(function (L) { L.books.forEach(function (b) { if (!lsGet('sg_acc_' + b.code, null)) cSet(b.code, null); }); }); Object.keys(EN).forEach(function (c) { if (!lsGet('sg_acc_' + c, null)) cSet(c, null); }); setTimeout(function () { location.hash = ''; location.reload(); }, 300); };
   }
 
   // ---------- exercises ----------
