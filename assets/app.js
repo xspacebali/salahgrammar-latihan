@@ -213,7 +213,7 @@
     document.title = 'Masukkan kode akses · salahgrammar';
     app.innerHTML = '<div class="panel"><h2>Masukkan kode akses</h2><p class="small">Contoh: JP1-AB12-CD34 atau IE1-AB12-CD34. Kode ada di email pembelian Anda.</p>' +
       '<form class="field" id="f"><input id="c" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="JP1-XXXX-XXXX" aria-label="Kode akses"><button class="btn blue">Buka</button></form>' +
-      '<div id="m"></div><p class="small mt">Satu kode berlaku untuk 2 perangkat. Masa aktifnya dihitung sejak kode pertama dipakai: 30 hari untuk program bulanan, 12 bulan untuk buku bahasa lain. Jangan pakai mode penyamaran (incognito), supaya perangkat Anda tetap dikenali.</p></div>';
+      '<div id="m"></div><p class="small mt">Satu kode berlaku untuk 2 perangkat. Masa aktifnya dihitung sejak kode pertama dipakai: 30 hari (kode yang dibeli sebelum 22 Desember 2026: sesuai masa akses di email Anda). Jangan pakai mode penyamaran (incognito), supaya perangkat Anda tetap dikenali.</p></div>';
     var f = document.getElementById('f'), m = document.getElementById('m');
     f.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -285,7 +285,7 @@
   function buyUrl(code) { return (window.SG_BUY || {})[code] || '#'; }
   function previewBlock(code, B) {
     var free = B.lessons.map(function (L) { return L.n; });
-    return '<div class="prev"><div class="pages"><img src="' + BASE + 'sampel/' + code + '-1.jpg" alt="Isi buku Pelajaran 1 di HP" loading="lazy"><img src="' + BASE + 'sampel/' + code + '-2.jpg" alt="Latihan Pelajaran 1 di HP" loading="lazy"></div><div><h3>Lihat dulu isinya</h3><p>Tampilan buku dan latihannya di HP, contoh audio, dan dua pelajaran gratis.</p><audio controls preload="none" src="' + BASE + 'sampel/' + code + '.mp3"></audio><div class="ans mt"><a class="btn" href="#' + code + '/' + free[0] + '">Coba Pelajaran 1 gratis</a><a class="btn ghost" href="' + buyUrl(code) + '" target="_blank" rel="noopener">Beli akses 1 tahun</a></div></div></div>';
+    return '<div class="prev"><div class="pages"><img src="' + BASE + 'sampel/' + code + '-1.jpg" alt="Isi buku Pelajaran 1 di HP" loading="lazy"><img src="' + BASE + 'sampel/' + code + '-2.jpg" alt="Latihan Pelajaran 1 di HP" loading="lazy"></div><div><h3>Lihat dulu isinya</h3><p>Tampilan buku dan latihannya di HP, contoh audio, dan dua pelajaran gratis.</p><audio controls preload="none" src="' + BASE + 'sampel/' + code + '.mp3"></audio><div class="ans mt"><a class="btn" href="#' + code + '/' + free[0] + '">Coba Pelajaran 1 gratis</a><a class="btn ghost" href="' + buyUrl(code) + '" target="_blank" rel="noopener">Beli akses 1 bulan</a></div></div></div>';
   }
   function bookPage(code) {
     var info = bookInfo(code);
@@ -307,9 +307,9 @@
       app.innerHTML = '<a class="crumb" href="' + page(LG) + '">← ' + esc(LG.lang) + '</a><section class="bh lang-' + LG.k + '"><span class="flag">' + esc(LG.flag) + '</span><div class="grow"><h1>' + esc(B.title) + '</h1><p>' + esc(sub) + '</p><p class="lv">' + esc(info.level) + ' · ' + total + ' pelajaran · 6 unit</p>' +
         (full ? '<div class="bar" aria-label="Kemajuan"><i style="width:' + Math.round(dc / total * 100) + '%"></i></div><p class="lv">' + dc + ' dari ' + total + ' pelajaran selesai (nilai minimal ' + PASS + '%)</p>' : '') +
         '<div class="ans">' + (full ? (dc >= total ? '<a class="btn" href="#sertifikat-' + code + '">Ambil sertifikat</a>' : '<a class="btn" href="#' + code + '/' + nx + '">' + (dc ? 'Lanjut' : 'Mulai') + ' pelajaran ' + nx + '</a>') + '<a class="btn outl" href="#' + code + '/workout">Workout harian</a>' + pdfBtn(B)
-          : '<a class="btn" href="' + buyUrl(code) + '" target="_blank" rel="noopener">Beli akses 1 tahun</a><a class="btn outl" href="#kode">Saya punya kode</a>') + '</div></div></section>' +
+          : '<a class="btn" href="' + buyUrl(code) + '" target="_blank" rel="noopener">Beli akses 1 bulan</a><a class="btn outl" href="#kode">Saya punya kode</a>') + '</div></div></section>' +
         '<nav class="lvls" aria-label="Buku lain">' + LG.books.map(function (b) { return '<a href="#' + b.code + '"' + (b.code === code ? ' class="on" aria-current="page"' : '') + '><b>' + esc(b.title.split(' ').pop()) + '</b><small>' + esc(b.level) + '</small></a>'; }).join('') + '</nav>' +
-        (full ? '' : previewBlock(code, B) + '<p class="msg">Pelajaran ' + B.lessons.map(function (L) { return L.n; }).join(' dan ') + ' gratis untuk semua orang. Satu kode membuka semua ' + total + ' pelajaran buku ini selama 12 bulan, plus PDF bukunya untuk diunduh.</p>') + html;
+        (full ? '' : previewBlock(code, B) + '<p class="msg">Pelajaran ' + B.lessons.map(function (L) { return L.n; }).join(' dan ') + ' gratis untuk semua orang. Satu kode membuka semua ' + total + ' pelajaran buku ini selama 30 hari, plus PDF bukunya untuk diunduh.</p>') + html;
       wirePdf(B);
     }).catch(function () { app.innerHTML = '<p class="msg err">Tidak bisa memuat buku. Coba muat ulang halaman.</p>'; });
   }
@@ -319,7 +319,7 @@
     loadBook(code).then(function (B) {
       var L = null; B.lessons.forEach(function (x) { if (x.n === n) L = x; });
       if (!L) {
-        app.innerHTML = '<div class="panel"><h2>Pelajaran ' + n + ' terkunci</h2><p>Pelajaran ini bisa dibuka dengan kode akses <b>' + esc(B.title) + '</b>.</p><a class="btn blue" href="#kode">Masukkan kode</a> <a class="btn ghost" href="' + buyUrl(code) + '" target="_blank" rel="noopener">Beli akses 1 tahun</a><p class="mt"><a href="#' + code + '">← Kembali ke daftar pelajaran</a></p></div>';
+        app.innerHTML = '<div class="panel"><h2>Pelajaran ' + n + ' terkunci</h2><p>Pelajaran ini bisa dibuka dengan kode akses <b>' + esc(B.title) + '</b>.</p><a class="btn blue" href="#kode">Masukkan kode</a> <a class="btn ghost" href="' + buyUrl(code) + '" target="_blank" rel="noopener">Beli akses 1 bulan</a><p class="mt"><a href="#' + code + '">← Kembali ke daftar pelajaran</a></p></div>';
         return;
       }
       document.title = 'Pelajaran ' + n + ': ' + L.title + ' · ' + B.title;
