@@ -4,7 +4,7 @@
   // ---------- settings ----------
   var API = 'https://script.google.com/macros/s/AKfycbxyNbUS8EIW5HF_aCIhpeW7yPj-51KRi4984FAI_4TF8sSe7sEmViCz4RBMZnzvPW0Z/exec';   // Apps Script web-app URL (server/SETUP.md step 4). Empty = only the free sample works.
   try { if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) API = localStorage.getItem('sg_api_dev') || API; } catch (e) {}
-  var SHOP = 'https://salahgrammar.bahasalittleproject.com/';   // where the books are sold
+  var BASE = window.SG_BASE || '';   // where assets, audio and samples are stored; the page itself is salahgrammar.bahasalittleproject.com (blog-theme/sg_home.py)
   var PASS = 70;  // % needed to mark a lesson as done
   var RECHECK_DAYS = 7;
 
@@ -20,7 +20,7 @@
       return { code: k + (i + 1), title: L.name + ' ' + b, level: L.levels[i], ready: isOn(k) }; }) };
   }
   var CATALOG = [
-    { k: 'en', lang: 'Bahasa Inggris', flag: 'En', on: true, blurb: 'Kelas privat, ebook, TOEFL, IELTS, dan interview kerja.', books: [], ext: SHOP + '#inggris' },
+    { k: 'en', lang: 'Bahasa Inggris', flag: 'En', on: true, blurb: 'Kelas privat, ebook, TOEFL, IELTS, dan interview kerja.', books: [], ext: '#inggris' },
     card('fr'),
     { k: 'jp', lang: 'Bahasa Jepang', flag: '日', on: true, test: 'tes-jp', blurb: 'Untuk kerja, magang, dan kuliah di Jepang. Huruf kana, percakapan kerja, dan budaya.',
       books: [
@@ -98,7 +98,7 @@
     if (playing) playing.classList.remove('on');
     playing = btn || null;
     if (btn) btn.classList.add('on');
-    player.src = 'audio/' + book + '/' + a + '.mp3';
+    player.src = BASE + 'audio/' + book + '/' + a + '.mp3';
     player.onended = function () { if (btn) btn.classList.remove('on'); playing = null; if (done) done(); };
     var fin = player.onended; player.onerror = function () { speak(book, a, fin); };
     var p = player.play(); if (p && p.catch) p.catch(function () { if (!player.error && btn) btn.classList.remove('on'); });
@@ -147,7 +147,7 @@
   var samples = {};
   function sample(code) {
     if (samples[code]) return Promise.resolve(samples[code]);
-    return fetch('data/' + code + '-sample.json').then(function (r) { if (!r.ok) throw new Error('nosample'); return r.json(); }).then(function (j) { samples[code] = j; texts(code, j); return j; });
+    return fetch(BASE + 'data/' + code + '-sample.json').then(function (r) { if (!r.ok) throw new Error('nosample'); return r.json(); }).then(function (j) { samples[code] = j; texts(code, j); return j; });
   }
 
   // ---------- progress ----------
@@ -165,9 +165,9 @@
     document.body.classList.toggle('fr', isFr(h.replace(/^(tes-|sertifikat-)/, '')));
     var lk = (h.replace(/^(tes-|sertifikat-)/, '').match(/^([a-z]{2})(\d|$)/) || [])[1];
     document.body.className = document.body.className.replace(/\s*\bpl-\w+/g, '') + (lk ? ' pl-' + lk : '');
-    window.scrollTo(0, 0);
     var m;
-    if (!h) return home();
+    if (!/^(kode|master|tes(-\w\w)?|sertifikat-\w+|[a-z]{2}\d.*)$/.test(h)) return home();
+    window.scrollTo(0, 0);
     if (h === 'kode') return codePage();
     if (h === 'master') return master() ? masterPage() : codePage();
     if ((m = h.match(/^([a-z]{2}\d)\/workout$/))) return workoutPage(m[1]);
@@ -195,26 +195,12 @@
   }
 
   // ---------- pages ----------
-  function home() {
-    document.title = 'Latihan salahgrammar · Buku + audio + latihan online';
-    var nav = CATALOG.map(function (L) {
-      var on = L.on || L.ext, href = L.ext || '#' + L.k + '1';
-      return on ? '<a class="lc lang-' + L.k + '" href="' + href + '"' + (L.ext ? ' target="_blank" rel="noopener"' : '') + '><span class="flag">' + esc(L.flag) + '</span><b>' + esc(L.lang.replace('Bahasa ', '')) + '</b><small>' + (L.ext ? 'Kelas &amp; ebook' : '3 buku + audio') + '</small></a>'
-        : '<div class="lc off"><span class="flag">' + esc(L.flag) + '</span><b>' + esc(L.lang.replace('Bahasa ', '')) + '</b><small>Segera</small></div>';
-    }).join('');
-    var langs = CATALOG.filter(function (L) { return L.on && L.books.length; }).map(function (L) {
-      return '<div class="card lang-' + L.k + '"><div class="lang"><div class="flag">' + esc(L.flag) + '</div><div><h3>' + esc(L.lang) + '</h3></div></div><p class="meta">' + esc(L.blurb) + '</p><div class="books">' + L.books.map(function (b) {
-        return '<a class="book" href="#' + b.code + '"><span><b>' + esc(b.title.replace('Bahasa ', '')) + '</b><br><small>' + esc(b.level) + '</small></span>' + (access(b.code) ? '<span class="tag ok">Terbuka</span>' : '<span class="tag">Lihat isi</span>') + '</a>';
-      }).join('') + '</div><p class="small mt"><a href="#' + L.test + '">Tes penempatan ' + esc(L.lang) + ' →</a></p></div>';
-    }).join('');
-    app.innerHTML = (master() ? '<div class="cta" style="margin:0 0 16px"><h3>Mode master aktif</h3><p style="margin:0 0 10px">Semua bahasa dan semua buku terbuka.</p><a class="btn" href="#master">Buka situs master</a></div>' : '') +
-      myBooks() + '<section class="hero"><h1>Baca bukunya,<br><em>latihan di sini.</em></h1>' +
-      '<p>Satu kode membuka satu buku lengkap di situs ini: isi buku, audio, latihan, listening, speaking, dan workout. Pelajaran 1 dan 2 gratis.</p>' +
-      '<div class="lcs">' + nav + '</div></section>' +
-      '<h2 class="sec">Yang ada di setiap buku</h2><div class="feat">' + [['Buku', 'Baca isi buku langsung di HP atau laptop.'], ['Audio', 'Dengar setiap kata, contoh, dan percakapan.'], ['Latihan', 'Pilihan ganda, isian, susun kalimat, dan terjemahan. Nilai langsung keluar.'], ['Listening', 'Pilih arti, percakapan tanpa teks, dan dikte.'], ['Speaking', 'Rekam suara, bandingkan, dan main peran.'], ['Workout', '12 soal cepat 90 detik, dengan rekor harian.'], ['Menulis', 'Bahasa Jepang: tulis kana dan kanji dengan urutan goresan yang benar.'], ['Tes penempatan', 'Lima menit untuk tahu harus mulai dari buku mana.'], ['Sertifikat', 'Terbuka setelah semua 60 pelajaran lulus.']].map(function (f) { return '<div><b>' + f[0] + '</b><span>' + f[1] + '</span></div>'; }).join('') + '</div>' +
-      '<h2 class="sec">Pilih bukunya</h2><div class="grid">' + langs + '</div>' +
-      '<h2 class="sec">Sudah punya kode?</h2><div class="card"><p style="margin-top:0">Kode akses dikirim ke email Anda setelah membeli. Satu kode membuka satu buku, untuk 2 perangkat (misalnya HP dan laptop), berlaku 12 bulan sejak pertama dipakai.</p><a class="btn blue" href="#kode">Masukkan kode akses</a></div>' +
-      '<div class="cta"><h3>Hasil terbaik: buku + latihan ini + kelas privat</h3><p style="margin:0 0 10px">Guru salahgrammar melatih pengucapan dan percakapan Anda langsung.</p><a class="btn" href="' + SHOP + '" target="_blank" rel="noopener">Lihat buku dan kelas</a></div>';
+  function page(L) { return '#' + L.lang.replace('Bahasa ', '').toLowerCase(); }   // explanation page of a language
+  function home() {   // the explanation pages are in the Blogger theme; here only the books already opened on this device
+    app.innerHTML = '';
+    var box = document.getElementById('sg-mine');
+    if (box) box.innerHTML = (master() ? '<div class="cta" style="margin:0 0 16px"><h3>Mode master aktif</h3><p style="margin:0 0 10px">Semua bahasa dan semua buku terbuka.</p><a class="btn" href="#master">Buka situs master</a></div>' : '') + myBooks();
+    if (window.SG_ONE && document.documentElement.getAttribute('data-view') === 'app') location.replace('#');
   }
 
   function codePage() {
@@ -245,17 +231,17 @@
     });
   }
 
-  function buyUrl(code) { return (window.SG_BUY || {})[code] || SHOP; }
+  function buyUrl(code) { return (window.SG_BUY || {})[code] || '#'; }
   function previewBlock(code, B) {
     var free = B.lessons.map(function (L) { return L.n; });
-    return '<div class="prev"><div class="pages"><img src="sampel/' + code + '-1.jpg" alt="Isi buku Pelajaran 1 di HP" loading="lazy"><img src="sampel/' + code + '-2.jpg" alt="Latihan Pelajaran 1 di HP" loading="lazy"></div><div><h3>Lihat dulu isinya</h3><p>Tampilan buku dan latihannya di HP, contoh audio, dan dua pelajaran gratis.</p><audio controls preload="none" src="sampel/' + code + '.mp3"></audio><div class="ans mt"><a class="btn" href="#' + code + '/' + free[0] + '">Coba Pelajaran 1 gratis</a><a class="btn ghost" href="' + buyUrl(code) + '" target="_blank" rel="noopener">Beli akses 1 tahun</a></div></div></div>';
+    return '<div class="prev"><div class="pages"><img src="' + BASE + 'sampel/' + code + '-1.jpg" alt="Isi buku Pelajaran 1 di HP" loading="lazy"><img src="' + BASE + 'sampel/' + code + '-2.jpg" alt="Latihan Pelajaran 1 di HP" loading="lazy"></div><div><h3>Lihat dulu isinya</h3><p>Tampilan buku dan latihannya di HP, contoh audio, dan dua pelajaran gratis.</p><audio controls preload="none" src="' + BASE + 'sampel/' + code + '.mp3"></audio><div class="ans mt"><a class="btn" href="#' + code + '/' + free[0] + '">Coba Pelajaran 1 gratis</a><a class="btn ghost" href="' + buyUrl(code) + '" target="_blank" rel="noopener">Beli akses 1 tahun</a></div></div></div>';
   }
   function bookPage(code) {
     var info = bookInfo(code);
     if (!info || !info.ready) return home();
     app.innerHTML = '<p class="small">Memuat…</p>';
     loadBook(code).then(function (B) {
-      document.title = B.title + ' · Latihan salahgrammar';
+      document.title = B.title + ' · salahgrammar';
       var total = B.total || B.lessons.length, full = !B.sample;
       var outline = B.outline || B.lessons.map(function (L) { return { n: L.n, title: L.title, unit: L.unit }; });
       var open = {}; B.lessons.forEach(function (L) { open[L.n] = 1; });
@@ -267,7 +253,7 @@
       });
       html += '</div>';
       var LG = langOf(code), nx = nextLesson(code, total), sub = ((window.SG_UNITS || {})[code] || {}).sub || '';
-      app.innerHTML = '<a class="crumb" href="#">← Semua bahasa</a><section class="bh lang-' + LG.k + '"><span class="flag">' + esc(LG.flag) + '</span><div class="grow"><h1>' + esc(B.title) + '</h1><p>' + esc(sub) + '</p><p class="lv">' + esc(info.level) + ' · ' + total + ' pelajaran · 6 unit</p>' +
+      app.innerHTML = '<a class="crumb" href="' + page(LG) + '">← ' + esc(LG.lang) + '</a><section class="bh lang-' + LG.k + '"><span class="flag">' + esc(LG.flag) + '</span><div class="grow"><h1>' + esc(B.title) + '</h1><p>' + esc(sub) + '</p><p class="lv">' + esc(info.level) + ' · ' + total + ' pelajaran · 6 unit</p>' +
         (full ? '<div class="bar" aria-label="Kemajuan"><i style="width:' + Math.round(dc / total * 100) + '%"></i></div><p class="lv">' + dc + ' dari ' + total + ' pelajaran selesai (nilai minimal ' + PASS + '%)</p>' : '') +
         '<div class="ans">' + (full ? (dc >= total ? '<a class="btn" href="#sertifikat-' + code + '">Ambil sertifikat</a>' : '<a class="btn" href="#' + code + '/' + nx + '">' + (dc ? 'Lanjut' : 'Mulai') + ' pelajaran ' + nx + '</a>') + '<a class="btn outl" href="#' + code + '/workout">Workout harian</a>'
           : '<a class="btn" href="' + buyUrl(code) + '" target="_blank" rel="noopener">Beli akses 1 tahun</a><a class="btn outl" href="#kode">Saya punya kode</a>') + '</div></div></section>' +
@@ -793,7 +779,7 @@
       var res = document.getElementById('res');
       res.innerHTML = '<div class="card result mt"><p class="small">Nilai Anda: ' + score + ' / ' + TEST.length + '</p><p style="margin:0">Buku yang cocok:</p><div class="lvl">' + rec + '</div><p>' + why + '</p>' +
         (function () { var c = (FR ? which : 'jp') + (/Dasar/.test(rec) ? 1 : /Menengah/.test(rec) ? 2 : 3), bi = bookInfo(c); return bi && bi.ready ? '<a class="btn" href="#' + c + '/1">Coba Pelajaran 1 gratis</a> ' : '<p class="small">Buku ini segera terbit. DM <b>@salahgrammar</b> untuk masuk daftar tunggu.</p>'; })() +
-        '<a class="btn ghost" href="' + SHOP + '" target="_blank" rel="noopener">Lihat buku</a><p class="small mt">Ingin lebih cepat? Belajar dengan buku sambil ikut kelas privat salahgrammar. DM Instagram @xspacebali atau TikTok @salahgrammar.</p></div>';
+        '<a class="btn ghost" href="' + page(langOf(FR ? which : 'jp')) + '">Lihat buku dan harga</a><p class="small mt">Ingin lebih cepat? Belajar dengan buku sambil ikut kelas privat salahgrammar. DM Instagram @xspacebali atau TikTok @salahgrammar.</p></div>';
       res.scrollIntoView({ behavior: 'smooth' });
     };
   }
@@ -823,7 +809,7 @@
         x.fillStyle = '#5B6386'; x.font = '400 28px "Space Grotesk", sans-serif'; x.fillText((bookInfo(code) || {}).level + ' · nilai minimal ' + PASS + '% di setiap pelajaran', 800, 665);
         var d = new Date(); var tgl = d.getDate() + ' ' + ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'][d.getMonth()] + ' ' + d.getFullYear();
         x.fillStyle = '#121A3A'; x.font = '500 30px "Space Grotesk", sans-serif'; x.fillText(tgl, 800, 820);
-        x.fillStyle = '#5B6386'; x.font = '400 24px "Space Grotesk", sans-serif'; x.fillText('Bahasa Little Project · salahgrammar · latihan.bahasalittleproject.com', 800, 870);
+        x.fillStyle = '#5B6386'; x.font = '400 24px "Space Grotesk", sans-serif'; x.fillText('Bahasa Little Project · salahgrammar · salahgrammar.bahasalittleproject.com', 800, 870);
         x.fillStyle = '#FFFFFF'; x.font = '500 24px "Space Grotesk", sans-serif'; x.fillText('IG @xspacebali · TikTok @salahgrammar', 800, 1105);
         x.textAlign = 'left';
         var url = cv.toDataURL('image/png');
@@ -831,6 +817,19 @@
       };
     });
   }
+
+  // 22 Dec 2026: the practice site moved to salahgrammar.bahasalittleproject.com; bring codes and scores from the old address once
+  if (window.SG_ONE && !LOCAL && !lsGet('sg_moved', 0)) (function () {
+    var OLD = BASE.replace(/\/$/, ''), f = document.createElement('iframe');
+    window.addEventListener('message', function (e) {
+      if (e.origin !== OLD || !e.data || !e.data.sgMove) return;
+      var had = false, i, k;
+      for (i = 0; i < localStorage.length; i++) if (/^sg_(acc_|master)/.test(localStorage.key(i))) had = true;
+      for (k in e.data.sgMove) if (/^sg_/.test(k) && (localStorage.getItem(k) === null || (k === 'sg_dev' && !had))) try { localStorage.setItem(k, e.data.sgMove[k]); } catch (x) {}
+      lsSet('sg_moved', 1); f.remove(); route();
+    });
+    f.hidden = true; f.src = BASE + 'pindah.html'; document.body.appendChild(f);
+  })();
 
   route();
 })();

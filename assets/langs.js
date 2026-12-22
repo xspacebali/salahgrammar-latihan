@@ -29,7 +29,7 @@
     { q: F('Quoi qu’il ___, je reste.'), o: [F('arrive'), F('arrivera'), F('arrivait')], a: 0, lv: 4 }
     ] };
   F = T('nl');
-  S.nl = { bcp: 'nl-NL', name: 'Bahasa Belanda', flag: 'Nl', levels: ['setara A1–A2', 'setara B1', 'setara B2'], ready: false,
+  S.nl = { bcp: 'nl-NL', name: 'Bahasa Belanda', flag: 'Nl', levels: ['setara A1–A2', 'setara B1', 'setara B2'], ready: true,
     blurb: 'Untuk kuliah, kerja, dan keluarga di Belanda. Cara baca dengan ejaan Indonesia, percakapan, dan budaya.',
     hint: 'Huruf besar dan tanda baca tidak dinilai. Kalau HP Anda tidak punya é atau ë: tekan lama huruf e.',
     why: ['Mulai dari awal: bunyi, salam, dan kalimat pertama. Buku Dasar dibuat untuk Anda.',
@@ -54,5 +54,5 @@
     { q: F('We gaan, ___ het regent.'), o: [F('tenzij'), F('mits niet'), F('behalve')], a: 0, lv: 4 }
     ] };
   window.SG_LANGS = S;
-  window.SG_BUY = { jp1: 'https://lynk.id/salahgrammar/r3k1mxrer5v0', jp2: 'https://lynk.id/salahgrammar/znx4m9d1ryw3', jp3: 'https://lynk.id/salahgrammar/3xedl44kljm9', fr1: 'https://lynk.id/salahgrammar/9vk5mxl69vkw', fr2: 'https://lynk.id/salahgrammar/4xe2jdd032xl', fr3: 'https://lynk.id/salahgrammar/7me8z55rk814' };   // Lynk product pages
+  window.SG_BUY = { nl1: 'https://lynk.id/salahgrammar/zvx0llqqgm1j', nl2: 'https://lynk.id/salahgrammar/okxjoonr83n1', nl3: 'https://lynk.id/salahgrammar/8pen6rprrj48', jp1: 'https://lynk.id/salahgrammar/r3k1mxrer5v0', jp2: 'https://lynk.id/salahgrammar/znx4m9d1ryw3', jp3: 'https://lynk.id/salahgrammar/3xedl44kljm9', fr1: 'https://lynk.id/salahgrammar/9vk5mxl69vkw', fr2: 'https://lynk.id/salahgrammar/4xe2jdd032xl', fr3: 'https://lynk.id/salahgrammar/7me8z55rk814' };   // Lynk product pages
 })();
