@@ -1,0 +1,2 @@
+jp*.json: stroke paths from KanjiVG r20240807, (c) Ulrich Apel, CC BY-SA 3.0, https://kanjivg.tagaini.net (selection of characters, paths unchanged). These files are shared under the same licence.
+zh*.json: stroke medians from hanzi-writer-data 2.0.1 / Make Me a Hanzi, derived from Arphic fonts, Arphic Public License (ARPHICPL.TXT). Selection of characters made on 23 Dec 2026, medians unchanged.

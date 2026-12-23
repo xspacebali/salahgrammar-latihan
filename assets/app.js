@@ -152,7 +152,7 @@
   }
   // ---------- what is free, and the pop-up for everything else (Alit, 23 Dec 2026) ----------
   /** free without a code: lesson 1 of level Dasar only; every "Coba gratis" button leads there (Alit, 23 Dec 2026) */
-  function isFree(code, path) { return code[2] === '1' && /^(0|1|1\/.*|buku|buku\/1)$/.test(path); }
+  function isFree(code, path) { return path === 'tulis' || code[2] === '1' && /^(0|1|1\/.*|buku|buku\/1)$/.test(path); }
   function needsCode(code, path) { return !!path && !!bookInfo(code) && !access(code) && !isFree(code, path); }
   function hasKen(code) { return code[2] === '1' && !!window.SG_KENALAN && SG_KENALAN.has(code.slice(0, 2)); }
   function closePop() { [].forEach.call(document.querySelectorAll('dialog.buy'), function (x) { x.remove(); }); }
@@ -211,8 +211,9 @@
     if ((m = h.match(/^([a-z]{2}\d)\/(?:harian|workout)$/)) && bookInfo(m[1])) return dailyPage(m[1]);
     if ((m = h.match(/^([a-z]{2}\d)\/ujian\/([1-6]|akhir)$/)) && bookInfo(m[1])) return unitExam(m[1], m[2]);
     if ((m = h.match(/^([a-z]{2}\d)\/(\d+)\/(latihan|ujian)$/)) && +m[2] && bookInfo(m[1])) return (m[3] === 'ujian' ? lessonExam : exercisePage)(m[1], +m[2]);
-    if ((m = h.match(/^([a-z]{2}\d)\/(\d+)\/(kartu|listening|speaking|menulis)$/)) && +m[2] && bookInfo(m[1]) && !(m[3] === 'menulis' && isFr(m[1]))) return exercisePage(m[1], +m[2], m[3]);
+    if ((m = h.match(/^([a-z]{2}\d)\/(\d+)\/(kartu|listening|speaking|menulis)$/)) && +m[2] && bookInfo(m[1]) && !(m[3] === 'menulis' && !canWrite(m[1]))) return exercisePage(m[1], +m[2], m[3]);
     if ((m = h.match(/^([a-z]{2}\d)\/(\d+)(?:\/\w+)?$/)) && bookInfo(m[1])) { location.replace(stepHref(m[1], +m[2] || 1, 0)); return; }   // old addresses: introduction, "kelas interaktif" and its tabs
+    if ((m = h.match(/^([a-z]{2}\d)\/tulis$/)) && bookInfo(m[1])) return canWrite(m[1]) ? tulisPage(m[1]) : bookPage(m[1]);
     if ((m = h.match(/^([a-z]{2}\d)$/))) return bookPage(m[1]);
     home();
   }
@@ -388,7 +389,7 @@
       var L = findL(B, n); if (!L) return lockedPage(code, n, B);
       document.title = 'Latihan pelajaran ' + n + ' · ' + B.title;
       var pane = frame(code, B, L, 1);
-      pane.insertAdjacentHTML('beforebegin', '<nav class="wt" aria-label="Jenis latihan">' + WAYS.filter(function (w) { return w[0] !== 'menulis' || !isFr(code); }).map(function (w) { return '<a href="#' + code + '/' + n + '/' + w[0] + '"' + (w[0] === way ? ' class="on" aria-current="page"' : '') + '>' + w[1] + '</a>'; }).join('') + '</nav>');
+      pane.insertAdjacentHTML('beforebegin', '<nav class="wt" aria-label="Jenis latihan">' + WAYS.filter(function (w) { return w[0] !== 'menulis' || canWrite(code); }).map(function (w) { return '<a href="#' + code + '/' + n + '/' + w[0] + '"' + (w[0] === way ? ' class="on" aria-current="page"' : '') + '>' + w[1] + '</a>'; }).join('') + '</nav>');
       if (way === 'latihan') { pane.dataset.one = 1; exTab(pane, code, L); } else ({ kartu: flash, listening: listenTab, speaking: speakTab, menulis: writeTab })[way](pane, code, L, B);
       document.getElementById('nav').innerHTML = '<div class="rd-n"><a class="btn ghost" href="' + stepHref(code, n, 0) + '">← Baca lagi</a><a class="btn blue" href="' + stepHref(code, n, 2) + '">Lanjut: ujian pelajaran →</a></div>';
     }).catch(function () { app.innerHTML = '<p class="msg err">Tidak bisa memuat pelajaran.</p>'; });
@@ -550,8 +551,8 @@
   }
 
   /** level page: how it works, then the extras in Alit's order (interactive class, daily exam, download) */
-  function howTo() {
-    var T = ['Penjelasan lengkap dengan audio.', 'Soal, listening, dan speaking.', '10 soal untuk memastikan kamu paham.'];
+  function howTo(code) {
+    var T = ['Penjelasan lengkap dengan audio.', canWrite(code) ? 'Soal, listening, speaking, dan menulis huruf.' : 'Soal, listening, dan speaking.', '10 soal untuk memastikan kamu paham.'];
     return '<h2 class="sec">Setiap pelajaran, tiga langkah</h2><ol class="how">' + STEP.map(function (x, i) { return '<li><div><i>' + (i + 1) + '</i><b>' + x[1] + '</b><small>' + T[i] + '</small></div></li>'; }).join('') + '</ol>';
   }
   /** where a click on a level goes: straight into the lessons */
@@ -582,7 +583,7 @@
       app.innerHTML = '<a class="crumb" href="' + page(LG) + '">← ' + esc(LG.lang) + '</a><section class="bh lang-' + LG.k + '"><span class="flag">' + esc(LG.flag) + '</span><div class="grow"><h1>' + esc(B.title) + '</h1><p>' + esc(sub) + '</p><p class="lv">' + esc(info.level) + ' · ' + total + ' pelajaran · 6 unit</p>' +
         (full ? '<div class="bar" aria-label="Kemajuan"><i style="width:' + Math.round(dc / total * 100) + '%"></i></div><p class="lv">' + dc + ' dari ' + total + ' pelajaran selesai</p>'
           : '<div class="ans"><a class="btn" href="' + buyUrl(code) + '" target="_blank" rel="noopener">Beli akses 1 bulan</a><a class="btn outl" href="#kode">Saya punya kode</a></div>') + '</div></section>' +
-        '<h2 class="sec">Pilih level, langsung belajar</h2>' + levels(LG, code) + howTo() + '<h2 class="sec">' + esc(B.title) + '</h2>' + menu(code, B, full);
+        '<h2 class="sec">Pilih level, langsung belajar</h2>' + levels(LG, code) + howTo(code) + tulisCard(code) + '<h2 class="sec">' + esc(B.title) + '</h2>' + menu(code, B, full);
       wirePdf(B);
     }).catch(function () { app.innerHTML = '<p class="msg err">Tidak bisa memuat pelajaran. Coba muat ulang halaman.</p>'; });
   }
@@ -803,22 +804,51 @@
     });
   }
 
-  // ---------- writing (stroke order from KanjiVG, CC BY-SA 3.0) ----------
-  var KVG = 'https://cdn.jsdelivr.net/gh/KanjiVG/kanjivg@r20240807/kanji/', kvg = {};
-  function strokes(ch) {
-    if (!kvg[ch]) kvg[ch] = fetch(KVG + ('0000' + ch.codePointAt(0).toString(16)).slice(-5) + '.svg').then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (t) {
-      var d = new DOMParser().parseFromString(t, 'image/svg+xml'); return [].map.call(d.querySelectorAll('path'), function (p) { return p.getAttribute('d'); });
-    });
-    return kvg[ch];
+  // ---------- writing (stroke data: assets/aksara.js) ----------
+  var pickCh = '';   // letter chosen on the guide page
+  function canWrite(code) { return !!window.Aksara && Aksara.has(code); }
+  var TULIS = {
+    jp: { nama: 'hiragana, katakana, dan kanji', src: 'Data goresan: KanjiVG © Ulrich Apel, lisensi CC BY-SA 3.0.',
+      kenal: [['Hiragana', 'Huruf dasar. Dipakai untuk kata asli Jepang dan akhiran kata kerja. Ada 46 huruf dasar, ditambah huruf bertanda dan huruf kecil.'], ['Katakana', 'Bunyinya sama dengan hiragana, bentuknya lebih kaku. Dipakai untuk kata serapan dan nama asing.'], ['Kanji', 'Setiap huruf punya arti. Kanji dilatih dari kata yang muncul di pelajaran.']],
+      aturan: ['Tulis dari atas ke bawah, lalu dari kiri ke kanan.', 'Garis datar biasanya ditulis sebelum garis tegak yang memotongnya.', 'Bingkai luar dulu, lalu isinya. Garis penutup bawah ditulis terakhir.', 'Perhatikan ujung goresan: ada yang berhenti, ada yang dikait, ada yang disapu.'] },
+    zh: { nama: 'hanzi', src: 'Data goresan: Make Me a Hanzi dan hanzi-writer-data, Arphic Public License.',
+      kenal: [['Hanzi', 'Setiap karakter punya arti dan satu suku kata. Yang dilatih adalah karakter sederhana, seperti yang dipakai di Tiongkok dan Singapura.']],
+      aturan: ['Tulis dari atas ke bawah, lalu dari kiri ke kanan.', 'Garis datar dulu, lalu garis tegak yang memotongnya.', 'Bingkai luar dulu, lalu isinya. Garis penutup bawah ditulis terakhir.', 'Goresan di tengah dulu kalau kiri dan kanannya sama, misalnya 小.'] },
+    ko: { nama: 'Hangul', src: '',
+      kenal: [['Huruf dasar', '19 konsonan dan 21 vokal.'], ['Suku kata', 'Huruf disusun menjadi satu kotak: konsonan awal, vokal, lalu konsonan akhir kalau ada. Contoh: ㅎ + ㅏ + ㄴ = 한.']],
+      aturan: ['Urutannya selalu: konsonan awal, vokal, konsonan akhir.', 'Di dalam satu huruf, tulis dari atas ke bawah dan dari kiri ke kanan.', 'Lingkaran ㅇ dimulai dari atas dan diputar ke kiri.', 'Jaga supaya semua huruf muat dalam satu kotak yang sama besar.'] },
+    ru: { nama: 'huruf Kiril', src: '',
+      kenal: [['Alfabet Kiril', '33 huruf, masing-masing huruf besar dan huruf kecil.'], ['Huruf cetak', 'Yang dilatih di sini adalah huruf cetak, seperti di buku dan papan nama. Dalam tulisan tangan sehari-hari, orang Rusia memakai huruf sambung yang beberapa bentuknya berbeda.']],
+      aturan: ['Tulis dari atas ke bawah, lalu dari kiri ke kanan.', 'Garis tegak dulu, lalu garis datar atau lengkungnya.', 'Titik pada Ё dan tanda pada Й ditulis terakhir.', 'Banyak huruf kecil berbentuk sama dengan huruf besarnya, hanya lebih pendek. Yang berbeda: а, б, е, р, у, ф.'] },
+    ar: { nama: 'huruf Arab', src: '',
+      kenal: [['Huruf hijaiah', '28 huruf, ditambah hamzah (ء) dan ta marbuthah (ة).'], ['Bentuk berubah', 'Yang dilatih adalah bentuk tunggal. Di dalam kata, huruf disambung, jadi bentuknya berubah di awal, tengah, dan akhir. Keempat bentuknya selalu ditampilkan di samping kotak menulis.']],
+      aturan: ['Arah tulisan dari kanan ke kiri.', 'Badan huruf ditulis dulu, titiknya terakhir.', 'Enam huruf tidak disambung ke huruf sesudahnya: ا د ذ ر ز و.', 'Perhatikan jumlah dan letak titik, karena itu yang membedakan huruf seperti ب ت ث.'] } };
+  function tulisGroups(code) { var G = (window.SG_TULIS || {})[code] || {}; return ['Hiragana', 'Katakana', 'Kanji', 'Hanzi', 'Suku kata Hangul', 'Huruf besar', 'Huruf kecil', 'Huruf Arab'].filter(function (g) { return G[g]; }).map(function (g) { var o = G[g]; return { g: g, o: o, n: Object.keys(o).reduce(function (a, k) { return a + Array.from(o[k]).length; }, 0) }; }); }
+  function tulisCounts(code) { return '<dl class="tn">' + tulisGroups(code).map(function (x) { return '<div><dt>' + x.g.toLowerCase().replace('hangul', 'Hangul').replace('arab', 'Arab') + '</dt><dd>' + String(x.n).replace(/\B(?=(\d{3})+$)/, '.') + '</dd></div>'; }).join('') + '</dl>'; }
+  function tulisCard(code) {
+    if (!canWrite(code)) return '';
+    return '<h2 class="sec">Latihan menulis ' + TULIS[code.slice(0, 2)].nama + '</h2><a class="tcard" href="#' + code + '/tulis">' + tulisCounts(code) + '<span class="t"><small>Tulis langsung di layar dengan jari, stilus, atau mouse. Urutan dan arah setiap goresan diperiksa.</small><span class="go">Lihat panduan menulis →</span></span></a>';
   }
-  function letters(L) {
-    var s = (L.kana || []).map(function (k) { return k.k; }).join('') + L.vocab.map(function (v) { return v.plain; }).join('') , kj = [], kn = [];
-    Array.from(s).forEach(function (c) { if (/[\u4e00-\u9fff]/.test(c)) { if (kj.indexOf(c) < 0) kj.push(c); } else if (/[\u3041-\u3096\u30a1-\u30fa]/.test(c) && kn.indexOf(c) < 0) kn.push(c); });
-    return (L.kana || []).length ? kn.concat(kj) : kj.concat(kn);
+  /** writing guide: which scripts, how many characters, the rules, then every character with the lesson where it is practised */
+  function tulisPage(code) {
+    var T = TULIS[code.slice(0, 2)], info = bookInfo(code), own = !!access(code), ok = lsGet('sg_write_' + code, {}), G = tulisGroups(code), all = 0, dn = 0, seen = {};
+    G.forEach(function (x) { Object.keys(x.o).forEach(function (n) { Array.from(x.o[n]).forEach(function (c) { all++; if (ok[c]) dn++; }); }); });
+    document.title = 'Panduan menulis · ' + info.title;
+    function chips(o, a, b) { return Object.keys(o).filter(function (n) { return +n >= a && +n <= b; }).map(function (n) { return Array.from(o[n]).map(function (c) { return '<a class="jp' + (ok[c] ? ' ok' : '') + '" data-ch="' + c + '" title="Pelajaran ' + n + '" href="#' + code + '/' + n + '/menulis">' + c + '</a>'; }).join(''); }).join(''); }
+    app.innerHTML = '<a class="crumb" href="#' + code + '">← ' + esc(info.title) + '</a><h1 class="tl">Panduan menulis ' + T.nama + '</h1><p class="small">Yang dilatih di level ini:</p>' + tulisCounts(code) + (own && dn ? '<p class="small"><b>' + dn + ' dari ' + all + '</b> sudah kamu tulis tanpa salah. Yang hijau sudah selesai.</p>' : '') +
+      '<div class="tk">' + T.kenal.map(function (k) { return '<div><b>' + k[0] + '</b><p>' + k[1] + '</p></div>'; }).join('') + '</div>' +
+      '<h2 class="sec">Aturan menulis</h2><ol class="tr">' + T.aturan.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ol>' +
+      '<h2 class="sec">Cara latihannya</h2><ol class="tr"><li><b>Lihat caranya.</b> Urutan goresan ditunjukkan satu per satu dengan nomor.</li><li><b>Tulis dengan contoh.</b> Ikuti garis tipis, mulai dari titik kuning.</li><li><b>Tulis tanpa contoh.</b> Tulis dari ingatan. Kalau semua goresan benar, hurufnya menjadi hijau.</li></ol><p><a class="btn" href="#' + code + '/1/menulis">' + (own || isFree(code, '1/menulis') ? 'Coba menulis di pelajaran 1' : 'Mulai menulis') + ' →</a></p>' +
+      G.map(function (x) {
+        var h = '<h2 class="sec">' + x.g + ' <small>' + x.n + '</small></h2>'; if (x.n <= 100) return h + '<div class="wl tw">' + chips(x.o, 1, 60) + '</div>';
+        return h + [0, 1, 2, 3, 4, 5].map(function (u) { var c = chips(x.o, u * 10 + 1, u * 10 + 10); return c ? '<details class="tu"' + (u ? '' : ' open') + '><summary>Unit ' + (u + 1) + '</summary><div class="wl tw">' + c + '</div></details>' : ''; }).join('');
+      }).join('') + '<p class="small">Klik satu huruf untuk melatihnya di pelajaran tempat huruf itu muncul. ' + T.src + '</p>';
+    [].forEach.call(app.querySelectorAll('[data-ch]'), function (a) { a.addEventListener('click', function () { pickCh = a.dataset.ch; }); });
   }
+  function arForms(c) { var t = 'ـ', end = 'ادذرزوةء'.indexOf(c) >= 0; return c === 'ء' ? '' : c === 'ة' ? '<p class="small">Hanya muncul di akhir kata: <span class="jp">' + t + c + '</span></p>' : '<div class="af">' + [['tunggal', c], ['awal', end ? c : c + t], ['tengah', end ? t + c : t + c + t], ['akhir', t + c]].map(function (x) { return '<span><small>' + x[0] + '</small><b class="jp">' + x[1] + '</b></span>'; }).join('') + '</div>'; }
   function writeTab(pane, code, L) {
-    var set = letters(L).slice(0, 40), cur = 0, okAll = lsGet('sg_write_' + code, {});
-    pane.innerHTML = '<p class="small">Pilih huruf, lihat urutan goresannya, lalu tulis dengan jari, stilus, atau mouse. Setiap goresan diperiksa: urutan, arah, dan letaknya.</p><div class="wl" id="wl"></div><div class="wbox"><svg id="wv" viewBox="0 0 109 109" aria-label="Kotak menulis"></svg><div class="ws"><div id="wi"></div><div class="ans"><button class="btn sm" id="w1">Lihat caranya</button><button class="btn blue sm" id="w2">Tulis dengan contoh</button><button class="btn ghost sm" id="w3">Tulis tanpa contoh</button></div><p class="fb" id="wf"></p><div class="ans"><button class="btn ghost sm" id="wn">Huruf berikutnya →</button></div></div></div><p class="small">Data goresan: KanjiVG © Ulrich Apel, lisensi CC BY-SA 3.0.</p>';
+    var set = Aksara.letters(code, L), cur = Math.max(0, set.indexOf(pickCh)), T = TULIS[code.slice(0, 2)], okAll = lsGet('sg_write_' + code, {});
+    pickCh = ''; pane.innerHTML = '<p class="small"><b>' + set.length + (code.slice(0, 2) === 'ko' ? ' suku kata' : ' huruf') + ' di pelajaran ini.</b> Pilih satu, lihat urutan goresannya, lalu tulis dengan jari, stilus, atau mouse. <a href="#' + code + '/tulis">Panduan menulis</a></p><div class="wl" id="wl"></div><div class="wbox"><svg id="wv" viewBox="0 0 109 109" aria-label="Kotak menulis"></svg><div class="ws"><div id="wi"></div><div class="ans"><button class="btn sm" id="w1">Lihat caranya</button><button class="btn blue sm" id="w2">Tulis dengan contoh</button><button class="btn ghost sm" id="w3">Tulis tanpa contoh</button></div><p class="fb" id="wf"></p><div class="ans"><button class="btn ghost sm" id="wn">Huruf berikutnya →</button></div></div></div>' + (T.src ? '<p class="small">' + T.src + '</p>' : '');
     var sv = document.getElementById('wv'), fb = document.getElementById('wf'), NS = 'http://www.w3.org/2000/svg', run = 0, ds = [], at = 0, guide = true, on = false;
     function add(d, cls, par) { var p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); p.setAttribute('class', cls); (par || sv).appendChild(p); return p; }
     function base() { sv.innerHTML = '<path class="gr" d="M54.5 2V107M2 54.5H107"/>'; }
@@ -826,9 +856,9 @@
     document.getElementById('wl').onclick = function (e) { var b = e.target.closest('button'); if (b) { cur = +b.dataset.i; open(); } };
     function open() {
       list(); run++; on = false; fb.textContent = ''; base();
-      var c = set[cur], v = L.vocab.filter(function (x) { return x.plain.indexOf(c) >= 0; })[0];
-      document.getElementById('wi').innerHTML = '<div class="wc jp">' + c + '</div>' + (v ? '<p class="small">Dipakai di: <span class="jp">' + v.jp + '</span> = ' + esc(v.id) + ' ' + playBtn(code, v.a) + '</p>' : '');
-      strokes(c).then(function (x) { if (set[cur] !== c) return; ds = x; demo(); }).catch(function () { fb.textContent = 'Data goresan huruf ini tidak bisa dimuat. Periksa internet kamu.'; ds = []; });
+      var c = set[cur], v = L.vocab.filter(function (x) { return Aksara.uses(code, x.plain, c); })[0];
+      document.getElementById('wi').innerHTML = '<div class="wc jp">' + c + '</div>' + (code.slice(0, 2) === 'ar' ? arForms(c) : code.slice(0, 2) === 'ko' ? '<p class="small jp">' + Aksara.parts(c).filter(Boolean).join(' + ') + '</p>' : '') + (v ? '<p class="small">Dipakai di: <span class="jp">' + v.jp + '</span> = ' + esc(v.id) + ' ' + playBtn(code, v.a) + '</p>' : '');
+      Aksara.strokes(code, c).then(function (x) { if (set[cur] !== c) return; ds = x; demo(); }).catch(function () { fb.textContent = 'Data goresan huruf ini tidak bisa dimuat. Periksa internet kamu.'; ds = []; });
     }
     function demo() {
       var my = ++run, i = 0; on = false; base(); ds.forEach(function (d) { add(d, 'g'); }); fb.className = 'fb'; fb.textContent = ds.length + ' goresan';
@@ -853,10 +883,10 @@
       for (k = 0; k <= 12; k++) { var t = len * k / 12, j = 0; while (j < acc.length - 1 && acc[j] < t) j++; U.push(P[j]); }
       var D = function (a, b) { return Math.hypot(a[0] - b[0], a[1] - b[1]); }, av = 0, rv = 0; for (k = 0; k <= 12; k++) { av += D(R[k], U[k]) / 13; rv += D(R[12 - k], U[k]) / 13; }
       var lim = guide ? 13 : 19;
-      if (av <= lim && len > n * .45) { add(ds[at], 's'); at++; miss = 0; hint();
+      var dot = n < 6; if (dot ? D(R[6], U[6]) <= lim && len < 25 : av <= lim && len > n * .45) { add(ds[at], 's'); at++; miss = 0; hint();
         if (at >= ds.length) { on = false; fb.className = 'fb ok'; fb.textContent = bad ? 'Selesai. Ulangi sampai tanpa salah.' : 'Bagus, semua goresan benar!'; if (!bad) { okAll[set[cur]] = 1; lsSet('sg_write_' + code, okAll); list(); } bad = 0; }
         else { fb.className = 'fb'; fb.textContent = 'Benar. Goresan ' + (at + 1) + ' dari ' + ds.length; } }
-      else { bad++; miss++; fb.className = 'fb no'; fb.textContent = rv < av && rv <= lim ? 'Arahnya terbalik.' : len <= n * .45 ? 'Terlalu pendek.' : 'Belum tepat. Mulai dari titik kuning.'; if (miss >= 2) { var h = add(ds[at], 'h'); setTimeout(function () { h.remove(); }, 900); } }
+      else { bad++; miss++; fb.className = 'fb no'; fb.textContent = dot ? 'Ini titik. Sentuh di titik kuning.' : rv < av && rv <= lim ? 'Arahnya terbalik.' : len <= n * .45 ? 'Terlalu pendek.' : 'Belum tepat. Mulai dari titik kuning.'; if (miss >= 2) { var h = add(ds[at], 'h'); setTimeout(function () { h.remove(); }, 900); } }
     };
     document.getElementById('w1').onclick = demo;
     document.getElementById('w2').onclick = function () { bad = 0; start(true); }; document.getElementById('w3').onclick = function () { bad = 0; start(false); };
