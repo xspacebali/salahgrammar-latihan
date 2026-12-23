@@ -221,7 +221,7 @@
     var f = document.getElementById('f'), m = document.getElementById('m');
     f.addEventListener('submit', function (e) {
       e.preventDefault();
-      var code = document.getElementById('c').value.trim().toUpperCase().replace(/\s+/g, '');
+      var code = document.getElementById('c').value.trim().toUpperCase().replace(/\s+/g, '').replace(/^SEMUA-?/, 'SEMUA-');
       var isM = /^SEMUA-/.test(code), book = isM ? 'JP1' : (code.match(/^([A-Z]{2}\d)-/) || [])[1];
       if (!book) { m.innerHTML = '<p class="msg err">Kode tidak dikenali. Periksa lagi huruf dan angkanya.</p>'; return; }
       book = book.toLowerCase();
