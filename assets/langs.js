@@ -104,6 +104,32 @@
     { q: F('___ 很累，他还是继续工作。'), o: [F('尽管'), F('因为'), F('既然')], a: 0, lv: 4 },
     { q: F('这不是钱的问题， ___ 时间的问题。'), o: [F('而是'), F('但是'), F('就是')], a: 0, lv: 4 }
     ] };
+  F = T('ko');
+  S.ko = { bcp: 'ko-KR', name: 'Bahasa Korea', flag: '한', levels: ['setara A1–A2 (TOPIK 1–2)', 'setara B1 (TOPIK 3–4)', 'setara B2 (TOPIK 5)'], ready: true,
+    keys: 'ㅂ ㅈ ㄷ ㄱ ㅅ ㅛ ㅕ ㅑ ㅐ ㅔ|ㅁ ㄴ ㅇ ㄹ ㅎ ㅗ ㅓ ㅏ ㅣ|ㅋ ㅌ ㅊ ㅍ ㅠ ㅜ ㅡ|ㅃ ㅉ ㄸ ㄲ ㅆ ㅒ ㅖ',
+    blurb: 'Hangul dari nol, lalu percakapan sehari-hari di Seoul. Cara baca dengan ejaan Indonesia, tingkat kesopanan, dan budaya.',
+    hint: 'Jawab dengan hangul, atau ketik bunyinya dengan huruf Latin (misalnya <i>annyeonghaseyo</i>). Spasi dan tanda baca tidak dinilai.',
+    why: ['Mulai dari awal: hangul, salam, dan kalimat pertama. Level Dasar dibuat untuk kamu.',
+      'Dasar kamu sudah ada. Level Dasar akan merapikan bagian yang belum kuat: partikel, bentuk lampau, dan cara menyambung kalimat.',
+      'Kamu sudah menguasai dasar setara A2 (TOPIK 2). Lanjutkan ke level Menengah (setara B1, TOPIK 3–4).',
+      'Kata sifat penjelas dan kalimat kutipan sudah kamu kuasai. Level Lanjut (setara B2, TOPIK 5) cocok untuk kamu.'],
+    test: [
+    { q: 'Mana yang dibaca "na"?', o: [F('나'), F('가'), F('다')], a: 0, lv: 1 },
+    { q: F('저는 학생___.') + ' (Saya pelajar.)', o: [F('이에요'), F('예요'), F('있어요')], a: 0, lv: 1 },
+    { q: F('저는 시간이 ___.') + ' (Aku tidak punya waktu.)', o: [F('없어요'), F('아니에요'), F('있어요')], a: 0, lv: 1 },
+    { q: F('커피 두 ___ 주세요.') + ' (dua cangkir kopi)', o: [F('잔'), F('명'), F('권')], a: 0, lv: 1 },
+    { q: F('저는 밥___ 먹어요.'), o: [F('을'), F('를'), F('에')], a: 0, lv: 1 },
+    { q: F('어제 친구를 ___.'), o: [F('만났어요'), F('만나요'), F('만날 거예요')], a: 0, lv: 2 },
+    { q: F('저는 도서관___ 공부해요.'), o: [F('에서'), F('에'), F('을')], a: 0, lv: 2 },
+    { q: F('배가 ___ 밥을 먹었어요.') + ' (karena lapar)', o: [F('고파서'), F('고프지만'), F('고프면')], a: 0, lv: 2 },
+    { q: F('제주도에 ___ 봤어요?') + ' (pernah pergi)', o: [F('가'), F('간'), F('갈')], a: 0, lv: 2 },
+    { q: F('지금 비가 ___ 있어요.'), o: [F('오고'), F('와서'), F('오면')], a: 0, lv: 2 },
+    { q: F('이건 제가 어제 ___ 책이에요.'), o: [F('읽은'), F('읽는'), F('읽을')], a: 0, lv: 3 },
+    { q: F('민준 씨가 내일 ___.') + ' (Katanya Minjun datang besok.)', o: [F('온다고 했어요'), F('오라고 했어요'), F('오자고 했어요')], a: 0, lv: 3 },
+    { q: F('내일 비가 ___ 산에 안 갈 거예요.'), o: [F('오면'), F('와서'), F('오려고')], a: 0, lv: 3 },
+    { q: F('회의를 ___ 전화를 못 받았어요.'), o: [F('하느라고'), F('하려고'), F('하도록')], a: 0, lv: 4 },
+    { q: F('많이 연습___ 실력이 늘어요.') + ' (makin ..., makin ...)', o: [F('할수록'), F('하더니'), F('하느라고')], a: 0, lv: 4 }
+    ] };
   window.SG_LANGS = S;
-  window.SG_BUY = { zh1: 'https://lynk.id/salahgrammar/znxo7n989dy9', zh2: 'https://lynk.id/salahgrammar/5me9zmjvn79q', zh3: 'https://lynk.id/salahgrammar/pkxd3ky71lkq', nl1: 'https://lynk.id/salahgrammar/zvx0llqqgm1j', nl2: 'https://lynk.id/salahgrammar/okxjoonr83n1', nl3: 'https://lynk.id/salahgrammar/8pen6rprrj48', jp1: 'https://lynk.id/salahgrammar/r3k1mxrer5v0', jp2: 'https://lynk.id/salahgrammar/znx4m9d1ryw3', jp3: 'https://lynk.id/salahgrammar/3xedl44kljm9', fr1: 'https://lynk.id/salahgrammar/9vk5mxl69vkw', fr2: 'https://lynk.id/salahgrammar/4xe2jdd032xl', fr3: 'https://lynk.id/salahgrammar/7me8z55rk814' };   // Lynk product pages
+  window.SG_BUY = { ko1: 'https://lynk.id/salahgrammar/2qelj29j1wee', ko2: 'https://lynk.id/salahgrammar/84e2w983kqjj', ko3: 'https://lynk.id/salahgrammar/q3xw8gk340kg', zh1: 'https://lynk.id/salahgrammar/znxo7n989dy9', zh2: 'https://lynk.id/salahgrammar/5me9zmjvn79q', zh3: 'https://lynk.id/salahgrammar/pkxd3ky71lkq', nl1: 'https://lynk.id/salahgrammar/zvx0llqqgm1j', nl2: 'https://lynk.id/salahgrammar/okxjoonr83n1', nl3: 'https://lynk.id/salahgrammar/8pen6rprrj48', jp1: 'https://lynk.id/salahgrammar/r3k1mxrer5v0', jp2: 'https://lynk.id/salahgrammar/znx4m9d1ryw3', jp3: 'https://lynk.id/salahgrammar/3xedl44kljm9', fr1: 'https://lynk.id/salahgrammar/9vk5mxl69vkw', fr2: 'https://lynk.id/salahgrammar/4xe2jdd032xl', fr3: 'https://lynk.id/salahgrammar/7me8z55rk814' };   // Lynk product pages
 })();

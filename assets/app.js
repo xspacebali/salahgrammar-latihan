@@ -36,9 +36,9 @@
     card('nl'),
     card('ru'),
     card('zh'),
+    card('ko'),
     { k: 'ar', lang: 'Bahasa Arab', flag: 'ع', blurb: 'Percakapan, bacaan, dan tata bahasa.', books: [] },
     { k: 'es', lang: 'Bahasa Spanyol', flag: 'Es', blurb: 'Untuk jalan-jalan, kuliah, dan kerja.', books: [] },
-    { k: 'ko', lang: 'Bahasa Korea', flag: '한', blurb: 'Untuk kerja dan kuliah di Korea.', books: [] },
     { k: 'de', lang: 'Bahasa Jerman', flag: 'De', blurb: 'Untuk Ausbildung, kuliah, dan kerja.', books: [] }
   ];
   function bookInfo(code) {
@@ -169,7 +169,7 @@
   function route() {
     player.pause(); queue = []; if (window.SG_MANDIRI) SG_MANDIRI.stop();
     var h = decodeURIComponent(location.hash.replace(/^#/, ''));
-    document.body.classList.toggle('fr', isFr(h.replace(/^(tes-|sertifikat-)/, ''))); document.body.classList.toggle('zh', /^(tes-|sertifikat-)?zh/.test(h));
+    document.body.classList.toggle('fr', isFr(h.replace(/^(tes-|sertifikat-)/, ''))); document.body.classList.toggle('zh', /^(tes-|sertifikat-)?zh/.test(h)); document.body.classList.toggle('ko', /^(tes-|sertifikat-)?ko/.test(h));
     var lk = (h.replace(/^(tes-|sertifikat-)/, '').match(/^([a-z]{2})(\d|$)/) || [])[1];
     document.body.className = document.body.className.replace(/\s*\bpl-\w+/g, '') + (lk ? ' pl-' + lk : '');
     var m;
@@ -578,6 +578,7 @@
   var rec = null, SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   function lcs(a, b) { var p = []; for (var i = 0; i <= a.length; i++) { var c = [0]; for (var j = 1; j <= b.length; j++) c[j] = i && a[i - 1] === b[j - 1] ? p[j - 1] + 1 : Math.max(i ? p[j] : 0, c[j - 1]); p = c; } return p[b.length] || 0; }
   function sayScore(code, said, x) {
+    if (isKo(x.plain)) { var kh = koKey(said), kg = koKey(x.plain); return Math.round(lcs(kh, kg) / Math.max(kg.length, 1) * 100); }
     if (isHan(x.plain)) { var h = hanKey(said), g = hanKey(x.plain); return Math.round(lcs(h, g) / Math.max(g.length, 1) * 100); }
     if (isFr(code)) { var a = frKey(said, 1).split(' '), b = frKey(x.plain, 1).split(' '); return Math.round(lcs(a, b) / Math.max(b.length, 1) * 100); }
     var s = Kana.plain(said), t = [Kana.plain(x.plain), Kana.plain(x.kana || x.plain)];
@@ -796,8 +797,47 @@
     if (isHan(input)) return list.some(function (a) { return a && hanKey(a) === hanKey(input); }) ? 2 : 0;
     return (pin || []).some(function (p) { return p && pyKey(p) === pyKey(input); }) ? 1 : 0;
   }
+  // Korean: hangul (spaces are not judged) or Latin letters, in our Indonesian spelling or the usual one (gamsahamnida).
+  var KL = 'g gg n d dd l m b bb s ss  j jj c k t p h'.split(' '), KV = 'a ae ya yae eo e yeo ye o wa wae oe yo u wo we wi yu eu ui i'.split(' '), KT = ' g gg gs n nj nh d l lg lm lb ls lt lp lh m b bs s ss ng j c k t p h'.split(' ');
+  function isKo(x) { return /[\uac00-\ud7a3\u3131-\u318e]/.test(x); }
+  function koKey(x) { return frKey(String(x || '').normalize('NFC')).replace(/ /g, ''); }
+  function koLat(x) {
+    return frKey(x).replace(/[\uac00-\ud7a3]/g, function (c) { var n = c.charCodeAt(0) - 0xac00; return KL[n / 588 | 0] + KV[(n % 588) / 28 | 0] + KT[n % 28]; }).replace(/ /g, '')
+      .replace(/sh|sy/g, 's').replace(/ch/g, 'c').replace(/kh/g, 'k').replace(/th/g, 't').replace(/ph/g, 'p').replace(/eui/g, 'ui').replace(/eo/g, 'O').replace(/eu/g, 'U').replace(/wO/g, 'wo').replace(/oe|wae/g, 'we').replace(/ae/g, 'e')
+      .replace(/r/g, 'l').replace(/[ck]/g, function (c) { return c === 'c' ? 'j' : 'g'; }).replace(/t/g, 'd').replace(/p/g, 'b').replace(/(.)\1+/g, '$1');
+  }
+  function koMatch(input, list, pin) {
+    if (!frKey(input)) return 0;
+    if (isKo(input)) return list.some(function (a) { return a && koKey(a) === koKey(input); }) ? 2 : 0;
+    var k = koLat(input); return k && list.concat(pin || []).some(function (p) { return p && koLat(p) === k; }) ? 1 : 0;
+  }
+  // hangul typed letter by letter on the on-screen keyboard: split into letters, then put the syllables together again
+  var HL = '\u3131\u3132\u3134\u3137\u3138\u3139\u3141\u3142\u3143\u3145\u3146\u3147\u3148\u3149\u314a\u314b\u314c\u314d\u314e', HT = ' \u3131\u3132\u3133\u3134\u3135\u3136\u3137\u3139\u313a\u313b\u313c\u313d\u313e\u313f\u3140\u3141\u3142\u3144\u3145\u3146\u3147\u3148\u314a\u314b\u314c\u314d\u314e',
+    HX = { '\u3157\u314f': '\u3158', '\u3157\u3150': '\u3159', '\u3157\u3163': '\u315a', '\u315c\u3153': '\u315d', '\u315c\u3154': '\u315e', '\u315c\u3163': '\u315f', '\u3161\u3163': '\u3162',
+      '\u3131\u3145': '\u3133', '\u3134\u3148': '\u3135', '\u3134\u314e': '\u3136', '\u3139\u3131': '\u313a', '\u3139\u3141': '\u313b', '\u3139\u3142': '\u313c', '\u3139\u3145': '\u313d', '\u3139\u314c': '\u313e', '\u3139\u314d': '\u313f', '\u3139\u314e': '\u3140', '\u3142\u3145': '\u3144' }, HY = {};
+  Object.keys(HX).forEach(function (k) { HY[HX[k]] = k; });
+  function jamo(s) {
+    return Array.from(s).map(function (c) {
+      var n = c.charCodeAt(0) - 0xac00, t; if (n < 0 || n > 11171) return HY[c] || c;
+      t = HT[n % 28]; var v = String.fromCharCode(0x314f + ((n % 588) / 28 | 0)); return HL[n / 588 | 0] + (HY[v] || v) + (t === ' ' ? '' : HY[t] || t);
+    }).join('');
+  }
+  function isV(c) { return c >= '\u314f' && c <= '\u3163'; }
+  function join(s) {
+    var o = '', i = 0, l, v, t, two;
+    while (i < s.length) {
+      if (HL.indexOf(s[i]) >= 0 && i + 1 < s.length && isV(s[i + 1])) {
+        l = s[i]; v = s[i + 1]; i += 2; if (i < s.length && HX[v + s[i]]) { v = HX[v + s[i]]; i++; }
+        t = ''; if (i < s.length && HT.indexOf(s[i]) > 0 && !(i + 1 < s.length && isV(s[i + 1]))) { t = s[i]; i++; two = i < s.length && HX[t + s[i]]; if (two && !(i + 1 < s.length && isV(s[i + 1]))) { t = two; i++; } }
+        o += String.fromCharCode(0xac00 + HL.indexOf(l) * 588 + (v.charCodeAt(0) - 0x314f) * 28 + (t ? HT.indexOf(t) : 0));
+      } else { o += s[i]; i++; }
+    }
+    return o;
+  }
+  window.SG_KO = { lat: koLat, match: koMatch, jamo: jamo, join: join };
   function frMatch(input, list, pin) {   // 2 = exact, 1 = only the accents differ, 0 = wrong
     var best = 0;
+    if (list.some(function (a) { return a && isKo(a); })) return koMatch(input, list, pin);
     if (list.some(function (a) { return a && isHan(a); })) return hanMatch(input, list, pin);
     list.forEach(function (a) {
       if (!a || !frKey(input)) return;
@@ -834,7 +874,10 @@
       if (b.dataset.tg) { set(own() ? 'hp' : 'web'); draw(); cur.blur(); return cur.focus(); }
       if (cur.readOnly) return;
       var s = cur.selectionStart, t = cur.selectionEnd, v = cur.value;
-      if (b.dataset.del) { if (s === t && s > 0) s--; cur.value = v.slice(0, s) + v.slice(t); }
+      if (/^ko/.test(code)) {
+        var pre = jamo(v.slice(0, s)); if (b.dataset.del) { if (s === t) pre = pre.slice(0, -1); } else pre += b.dataset.c;
+        pre = join(pre); cur.value = pre + v.slice(t); s = pre.length;
+      } else if (b.dataset.del) { if (s === t && s > 0) s--; cur.value = v.slice(0, s) + v.slice(t); }
       else { cur.value = v.slice(0, s) + b.dataset.c + v.slice(t); s += b.dataset.c.length; }
       cur.focus(); cur.setSelectionRange(s, s);
     }
@@ -920,10 +963,10 @@
   function dictTab(pane, code, L) {
     kbd(pane, code);
     var items = (L.examples || []).filter(function (x) { return x.a; });
-    var dlg = (L.dialogue || []).filter(function (d) { return d.a && d.plain && d.plain.length <= (isFr(code) && !/^zh/.test(code) ? 45 : 22); });
+    var dlg = (L.dialogue || []).filter(function (d) { return d.a && d.plain && d.plain.length <= (/^ko/.test(code) ? 28 : isFr(code) && !/^zh/.test(code) ? 45 : 22); });
     items = items.concat(dlg).slice(0, 8);
     var right = 0, done = 0;
-    pane.innerHTML = '<p class="small">Dengarkan kalimatnya, lalu ketik apa yang kamu dengar' + (isFr(code) ? (/^zh/.test(code) ? '. Boleh hanzi, boleh pinyin tanpa nada.' : '. Huruf besar dan tanda baca tidak dinilai.') : ' dengan hiragana atau romaji. Kanji tidak wajib.') + '</p>' + items.map(function (x, i) {
+    pane.innerHTML = '<p class="small">Dengarkan kalimatnya, lalu ketik apa yang kamu dengar' + (isFr(code) ? (/^zh/.test(code) ? '. Boleh hanzi, boleh pinyin tanpa nada.' : /^ko/.test(code) ? '. Boleh hangul, boleh huruf Latin.' : '. Huruf besar dan tanda baca tidak dinilai.') : ' dengan hiragana atau romaji. Kanji tidak wajib.') + '</p>' + items.map(function (x, i) {
       return '<div class="ex"><div class="q" style="border:0"><div class="stem" style="display:flex;gap:10px;align-items:center">' + (i + 1) + '. ' + playBtn(code, x.a, 'Putar kalimat') + ' <span class="small">' + esc(x.id) + '</span></div><form class="ans"><input autocomplete="off" autocapitalize="off" spellcheck="false" lang="' + (isFr(code) ? code.slice(0, 2) : 'ja') + '" placeholder="Ketik yang kamu dengar…"><button class="btn sm">Periksa</button></form><div class="fb"></div></div></div>';
     }).join('') + '<div class="score" id="ds"><b>0/' + items.length + '</b><span>kalimat benar</span></div>';
     [].forEach.call(pane.querySelectorAll('.ex'), function (box, i) {
