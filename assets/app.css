@@ -467,3 +467,12 @@ body.ar .kl.jp .kc { text-align: center; font-size: 23px; line-height: 1.7; } bo
 .mbar { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; background: var(--navy); color: #fff; border-radius: 12px; padding: 8px 8px 8px 16px; margin: 0 0 14px; font-size: 15px; } .mbar span { font-weight: 700; margin-right: auto; } .mbar a { color: #fff; } .mbar button { font: 700 15px var(--ui); background: #FFD23F; color: #0E1A5C; border: 0; border-radius: 9px; padding: 9px 16px; min-height: 40px; cursor: pointer; }
 @media (max-width: 480px) { .top nav { gap: 14px !important; } .top nav a { font-size: 14px !important; } .mbar a { display: none; } }
 .kin .kc { margin-bottom: 0; }
+
+/* 23 Dec 2026: short level page, exercises in one place */
+.lvls .go { display: block; margin-top: 6px; font-weight: 700; font-size: 15px; color: var(--blue); }
+.how li > div { display: block; background: var(--card); border-radius: 16px; padding: 18px; height: 100%; box-sizing: border-box; box-shadow: 0 1px 0 var(--line); } .how li > div b, .how li > div small { display: block; } .how li > div small { color: var(--muted); font-size: 15px; line-height: 1.4; }
+.ways.menu .way { background: var(--card); color: var(--ink); } .ways.menu .way small { color: var(--muted); } .ways.menu .way .go { color: var(--blue); } .ways.menu .way.locked { background: transparent; } .ways.menu .way.locked .go { color: var(--muted); }
+.ways.menu .way.main, .ways.menu .way.main small, .ways.menu .way.main .go { background: var(--yellow); color: var(--navy); }
+.wt { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; } .wt a { background: var(--card); color: var(--ink); text-decoration: none; font-weight: 700; font-size: 15px; border-radius: 999px; padding: 10px 16px; box-shadow: inset 0 0 0 1px var(--line); } .wt a.on { background: var(--navy); color: #fff; box-shadow: none; }
+.side .uj small { color: var(--muted); }
+@media (max-width: 640px) { .how li > div { display: grid; grid-template-columns: 40px 1fr; column-gap: 14px; padding: 14px 16px; } .lvls .go { font-size: 13px; line-height: 1.25; } }
