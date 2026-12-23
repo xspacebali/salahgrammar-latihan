@@ -79,12 +79,18 @@
   // ---------- program home ----------
   function flat() { var a = []; B.modules.forEach(function (M, mi) { M.lessons.forEach(function (L, li) { a.push({ L: L, m: mi, l: li }); }); }); return a; }
   function done() { return get('sg_md_' + code, {}); }
+  // new lessons were added in the middle: carry the finished marks over to the new numbers, once
+  function moveProgress() {
+    var v = B.mv, k = 'sg_mv_' + code; if (!v || get(k, '') === v.id) return;
+    var D = done(), N = {}, last = get('sg_ml_' + code, -1);
+    Object.keys(D).forEach(function (i) { if (D[i] && v.map[i] != null) N[v.map[i]] = 1; }); if (Object.keys(D).length) set('sg_md_' + code, N);
+    if (last >= 0 && v.map[last] != null) set('sg_ml_' + code, v.map[last]); set(k, v.id);
+  }
   function home() {
     var F = flat(), D = done(), n = F.filter(function (x, i) { return D[i]; }).length, nx = 0; while (nx < F.length - 1 && D[nx]) nx++;
     var last = get('sg_ml_' + code, -1), idx = 0;
     var h = '<a class="crumb" href="#mandiri">← Belajar mandiri</a><section class="bh lang-en"><div class="grow"><h1>' + esc(B.title) + '</h1><p>' + esc(B.sub) + '</p><div class="bar m-bar"><i style="width:' + Math.round(n / F.length * 100) + '%"></i></div><p class="lv">' + n + ' dari ' + F.length + ' pelajaran selesai</p><div class="ans"><a class="btn" href="#' + code + '/l/' + nx + '">' + (n ? 'Lanjut belajar' : 'Mulai dari awal') + '</a><a class="btn outl" href="#' + code + '/sim">Buka simulator</a>' + H.pdfBtn(B, 'outl') + '</div></div></section>';
-    h += simCards();
-    h += '<h2 class="sec">Semua pelajaran</h2><div class="m-mods">';
+    h += '<h2 class="sec">Pelajaran</h2><div class="m-mods">';
     B.modules.forEach(function (M, mi) {
       var s = idx, dn = 0; M.lessons.forEach(function (L, i) { if (D[s + i]) dn++; });
       var open = nx >= s && nx < s + M.lessons.length || last >= s && last < s + M.lessons.length;
@@ -92,7 +98,7 @@
         M.lessons.map(function (L, i) { return '<li' + (D[s + i] ? ' class="ok"' : '') + '><a href="#' + code + '/l/' + (s + i) + '">' + esc(L.t) + '</a></li>'; }).join('') + '</ol></details>';
       idx += M.lessons.length;
     });
-    app.innerHTML = h + '</div>' + pv('any', n); H.wirePdf(B);
+    app.innerHTML = h + '</div>' + simCards() + pv('any', n); H.wirePdf(B);
   }
   function simCards() {
     var R = get('sg_ms_' + code, {});
@@ -126,6 +132,10 @@
     document.title = L.t + ' · ' + B.title;
     app.innerHTML = '<a class="crumb" href="#' + code + '">← ' + esc(B.title) + '</a><p class="m-eb">' + esc(B.modules[X.m].t) + ' · pelajaran ' + (X.l + 1) + '</p><h1 class="m-h1">' + esc(L.t) + '</h1><article class="m-les">' + L.b.map(block).join('') + '</article>' + pv(L.k || (/writ|essay|email|tulis/i.test(L.t) ? 'writing' : /speak|interview|bicara|wawancara/i.test(L.t + B.modules[X.m].t) ? 'speaking' : 'any'), i) +
       '<nav class="m-nav">' + (i ? '<a class="btn ghost" href="#' + code + '/l/' + (i - 1) + '">Sebelumnya</a>' : '<span></span>') + (i < F.length - 1 ? '<a class="btn" id="mnx" href="#' + code + '/l/' + (i + 1) + '">Selesai, lanjut</a>' : '<a class="btn" id="mnx" href="#' + code + '/sim">Selesai, buka simulator</a>') + '</nav>';
+    $$('.m-tx table').forEach(function (t) {   // phones: a table with 4+ columns, or one that does not fit, becomes one card per row
+      var R = t.rows, hd = R[0] ? Array.from(R[0].cells) : []; if (hd.length < 4 && t.offsetWidth <= t.parentNode.clientWidth + 1) return; t.classList.add('wide');
+      Array.from(R).slice(1).forEach(function (x) { Array.from(x.cells).forEach(function (c, k) { if (k && hd[k]) c.dataset.l = hd[k].textContent; }); });
+    });
     $('#mnx').onclick = function () { var D = done(); D[i] = 1; set('sg_md_' + code, D); };
     var st = {};
     $$('.m-quiz').forEach(function (box) { var b = L.b[+box.dataset.q], qs = b[0] === 'x' ? [b[1]] : b[1]; qs.forEach(function (q, j) { wire(q, 'b' + box.dataset.q + '_' + j, st, true, function () { var n = 0, ok = 0; qs.forEach(function (z, y) { var s = st['b' + box.dataset.q + '_' + y]; if (s && s.sc) { n++; ok += s.sc[0] / s.sc[1]; } }); var p = $('.m-qs', box); if (p && n) p.textContent = 'Nilai sementara: ' + Math.round(ok * 10) / 10 + ' dari ' + n + ' soal yang dikerjakan (' + qs.length + ' soal).'; }); }); });
@@ -364,6 +374,7 @@
     stop: stop,
     open: function (root, book, info, path, helpers) {
       stop(); app = root; B = book; E = info; code = book.code; H = helpers; document.title = B.title + ' · salahgrammar'; window.scrollTo(0, 0);
+      moveProgress();
       var m; if ((m = (path || '').match(/^l\/(\d+)$/))) return lesson(+m[1]); if ((m = (path || '').match(/^s\/(\d+)$/))) return sim(+m[1]); if (path === 'sim') return simList(); home();
     }
   };
