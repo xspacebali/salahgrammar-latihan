@@ -219,7 +219,6 @@
     if ((m = h.match(/^([a-z]{2}\d)\/(?:harian|workout)$/)) && bookInfo(m[1])) return dailyPage(m[1]);
     if ((m = h.match(/^([a-z]{2}\d)\/(sim|s\/\d+)$/)) && bookInfo(m[1]) && simNames(m[1])) return simPage(m[1], m[2]);
     if ((m = h.match(/^([a-z]{2})[12]\/sim$/)) && simNames(m[1] + '3')) { location.replace('#' + m[1] + '3/sim'); return; }   // simulations are at the end of Lanjut
-    if ((m = h.match(/^([a-z]{2}\d)\/ujian\/akhir$/)) && simNames(m[1])) { location.replace('#' + m[1] + '/sim'); return; }   // the level exam is the real-exam simulation (Alit, 23 Dec 2026)
     if ((m = h.match(/^([a-z]{2}\d)\/ujian\/([1-6]|akhir)$/)) && bookInfo(m[1])) return unitExam(m[1], m[2]);
     if ((m = h.match(/^([a-z]{2}\d)\/(\d+)\/(latihan|ujian)$/)) && +m[2] && bookInfo(m[1])) return (m[3] === 'ujian' ? lessonExam : exercisePage)(m[1], +m[2]);
     if ((m = h.match(/^([a-z]{2}\d)\/(\d+)\/(kartu|listening|speaking|menulis)$/)) && +m[2] && bookInfo(m[1]) && !(m[3] === 'menulis' && !canWrite(m[1]))) return exercisePage(m[1], +m[2], m[3]);
@@ -373,14 +372,14 @@
       var op = own || isFree(code, String(x.n)), dn = lesDone(code, x.n), on = L && x.n === L.n;
       h += '<a href="' + stepHref(code, x.n, op && L ? c : 0) + '" class="' + (on ? 'on' : '') + (dn ? ' ok' : '') + (op ? '' : ' lk') + '"' + (on ? ' aria-current="page"' : '') + '><i>' + (dn ? '✓' : x.n) + '</i><span>' + esc(x.title) + (op && !own ? ' <em>Gratis</em>' : '') + (op ? '' : '<span class="vh"> (perlu kode)</span>') + '</span></a>';
     });
-    return h + (unit ? uj(unit) + '</div></details>' + (simNames(code) ? '<a href="#' + code + '/sim" class="uj' + (own ? '' : ' lk') + '"><i>★</i><span>Simulasi ' + esc(simNames(code)) + (own ? '' : '<span class="vh"> (perlu kode)</span>') + '</span></a>' : uj('akhir')) : '');
+    return h + (unit ? uj(unit) + '</div></details>' + uj('akhir') : '');
   }
   function frame(code, B, L, cur, extra) {
     var LG = langOf(code), n = L.n;
     var side = LG.books.map(function (b) {
       var me = b.code === code, own = !!access(b.code);
       return '<details class="lv" data-c="' + b.code + '"' + (me ? ' open' : '') + '><summary><b>Level ' + esc(b.title.split(' ').pop()) + '</b><small>' + esc(b.level) + '</small><span class="tag' + (own ? ' ok' : '') + '">' + (own ? 'Terbuka' : b.code[2] === '1' ? 'Coba gratis' : 'Perlu kode') + '</span></summary><div class="us">' + (me ? sideUnits(code, B.outline || B.lessons, L, cur) : '<p class="small">Memuat…</p>') + '</div></details>';
-    }).join('');
+    }).join('') + (function (c) { var x = (window.SG_UJIAN || {})[c], own = !!access(c); return x ? '<div class="simq"><b>SIMULASI UJIAN</b><small>Setelah Level Lanjut</small>' + x.map(function (e, i) { return '<a href="#' + c + '/s/' + i + '" class="' + (own ? '' : 'lk') + '"><i>★</i><span>' + esc(e.t) + (own ? '' : '<span class="vh"> (perlu kode)</span>') + '</span></a>'; }).join('') + '</div>' : ''; })(LG.k + '3');
     app.innerHTML = '<div class="lay"><aside class="side" aria-label="Daftar isi"><div class="side-h"><a class="crumb" href="#' + code + '">← ' + esc(B.title) + '</a><button type="button" class="side-x">Tutup</button></div><p class="side-t">Daftar isi ' + esc(LG.lang) + '</p>' + side + '</aside><div class="rd"><div class="fl-r"><a class="crumb" href="#' + code + '">← ' + esc(B.title) + '</a>' + togglesHtml(code) + '</div>' +
       '<div class="rd-b"><button type="button" class="rd-s" id="rs" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Daftar isi</button>' + (extra || '') + '</div>' + pathBar(code, n, cur) +
       '<header class="rd-h"><p>Unit ' + L.unit + (unitName(code, L.unit) ? ': ' + esc(unitName(code, L.unit)) : '') + '</p><h1>' + n + '. ' + esc(L.title) + '</h1></header><div id="pane"></div><div id="nav"></div></div></div>';
@@ -529,7 +528,7 @@
         after: function (pass) {
           if (!pass) return '<a class="btn blue" href="' + stepHref(code, n, 0) + '">Baca lagi pelajaran ini</a>' + AGAIN;
           var end = n % 10 === 0 && !B.sample;
-          return (end ? '<a class="btn blue" href="#' + code + '/ujian/' + L.unit + '">Lanjut: ujian unit ' + L.unit + ' →</a>' : n < total ? '<a class="btn blue" href="' + stepHref(code, n + 1, 0) + '">Lanjut: pelajaran ' + (n + 1) + ' →</a>' : '<a class="btn blue" href="#' + code + '/ujian/akhir">Lanjut: ' + (simNames(code) ? 'simulasi ujian' : 'ujian akhir level') + ' →</a>') + AGAIN;
+          return (end ? '<a class="btn blue" href="#' + code + '/ujian/' + L.unit + '">Lanjut: ujian unit ' + L.unit + ' →</a>' : n < total ? '<a class="btn blue" href="' + stepHref(code, n + 1, 0) + '">Lanjut: pelajaran ' + (n + 1) + ' →</a>' : '<a class="btn blue" href="#' + code + '/ujian/akhir">Lanjut: ujian akhir level →</a>') + AGAIN;
         } });
     }).catch(function () { app.innerHTML = '<p class="msg err">Tidak bisa memuat ujian.</p>'; });
   }
@@ -548,7 +547,7 @@
       var N = fin ? 50 : 25, M = fin ? 45 : 25, key = fin ? 'akhir' : 'u' + u;
       var pane = examShell(code, B, t, fin ? 'Materi dari semua ' + Ls.length + ' pelajaran.' : esc(unitName(code, +u)) + ' · pelajaran ' + Ls[0].n + ' sampai ' + Ls[Ls.length - 1].n);
       exam(pane, code, { title: N + ' soal, ' + M + ' menit', rules: ['Soal diambil dari ' + (fin ? 'semua unit' : 'semua pelajaran di unit ini') + '.', 'Kamu bisa kembali ke soal sebelumnya selama waktu masih ada.', 'Nilai lulus ' + PASS + (fin ? '. Boleh diulang, soalnya berganti.' : '. Boleh diulang, soalnya berganti.')], mins: M, best: exScores(code)[key], make: function () { return makeExam(code, Ls, N); }, save: exSave(code, key),
-        after: function (pass) { return (pass ? fin ? '<a class="btn blue" href="#' + code + '/hasil">Lihat hasil ujian</a>' : +u < 6 ? '<a class="btn blue" href="' + stepHref(code, Ls[Ls.length - 1].n + 1, 0) + '">Lanjut: unit ' + (+u + 1) + ' →</a>' : '<a class="btn blue" href="#' + code + '/ujian/akhir">Lanjut: ujian akhir level →</a>' : '<a class="btn blue" href="' + stepHref(code, Ls[0].n, 0) + '">Baca lagi' + (fin ? ' dari pelajaran 1' : ' unit ini') + '</a>') + AGAIN; } });
+        after: function (pass) { return (pass ? fin ? (simNames(code) ? '<a class="btn blue" href="#' + code + '/sim">Lanjut: simulasi ujian →</a>' : '') + '<a class="btn ' + (simNames(code) ? 'ghost' : 'blue') + '" href="#' + code + '/hasil">Lihat hasil ujian</a>' : +u < 6 ? '<a class="btn blue" href="' + stepHref(code, Ls[Ls.length - 1].n + 1, 0) + '">Lanjut: unit ' + (+u + 1) + ' →</a>' : '<a class="btn blue" href="#' + code + '/ujian/akhir">Lanjut: ujian akhir level →</a>' : '<a class="btn blue" href="' + stepHref(code, Ls[0].n, 0) + '">Baca lagi' + (fin ? ' dari pelajaran 1' : ' unit ini') + '</a>') + AGAIN; } });
     }).catch(function () { app.innerHTML = '<p class="msg err">Tidak bisa memuat ujian.</p>'; });
   }
   function dayKey(o) { var t = new Date(Date.now() - o * 864e5); return t.getFullYear() + '-' + (t.getMonth() + 1) + '-' + t.getDate(); }
@@ -580,6 +579,10 @@
     var own = !!access(code), x = nextStep(code, 60), dc = doneCount(code, 60), go = own && (dc || x.s), buyer = !own && langOf(code).books.some(function (b) { return access(b.code); });   // owns another level of this language: offer the code, not the trial
     return { own: own, dc: dc, href: own ? x.href : stepHref(buyer ? code : code.slice(0, 2) + '1', 1, 0), act: buyer ? 'Beli akses' : !own ? 'Coba gratis' : go ? 'Lanjut pelajaran ' + x.n : 'Mulai belajar', sub: buyer ? 'Buka level ini dengan kode akses' : !own ? 'Pelajaran 1 level Dasar, tanpa kode' : go ? x.label.replace(/^./, function (c) { return c.toUpperCase(); }) : 'Mulai dari pelajaran 1' };
   }
+  function simBlock(k) {
+    var c = k + '3', x = (window.SG_UJIAN || {})[c]; if (!x) return '';
+    return '<section class="simb"><p class="simb-k">Setelah Level Lanjut</p><h2>SIMULASI UJIAN</h2><div class="simb-l">' + x.map(function (e, i) { return '<a href="#' + c + '/s/' + i + '"><b>' + esc(e.t) + '</b><small>' + e.n + ' soal · ' + e.m + ' menit</small></a>'; }).join('') + '</div>' + (access(c) ? '' : '<p>Termasuk dalam akses Level Lanjut dan paket 3 level.</p>') + '</section>';
+  }
   function levels(LG, code) {
     return '<nav class="lvls" aria-label="Pilih level">' + LG.books.map(function (b) { var x = startOf(b.code); return '<a href="' + x.href + '"' + (b.code === code ? ' class="on"' : '') + '><b>Level ' + esc(b.title.split(' ').pop()) + '</b><small>' + esc(b.level) + (x.own ? ' · ' + x.dc + '/60 selesai' : '') + '</small><span class="go">' + x.act + ' →</span></a>'; }).join('') + '</nav>';
   }
@@ -589,7 +592,7 @@
     return '<div class="ways menu">' +
       (full ? mb ? row('', 'Unduh buku PDF', 'Baca offline, tanpa internet.', '<span data-lbl>Unduh, ' + mb + '</span>', '', ' data-pdf') : '' : row('', 'Unduh buku PDF', 'Baca offline, tanpa internet.', 'Perlu kode', '', ' data-need="' + code + '"')) +
       row(x.href, x.act, x.sub, 'Buka →', 'main') +
-      (simNames(code) ? row('#' + code + '/sim', 'Simulasi ' + simNames(code), 'Kenali bentuk soal ujian aslinya, lalu kerjakan dengan batas waktu.', full ? 'Mulai' : 'Perlu kode') : row('#' + code + '/ujian/akhir', 'Ujian akhir', '50 soal dari semua unit, 45 menit.', !full ? 'Perlu kode' : fa ? 'Nilai terbaik ' + fa : 'Mulai')) +
+      row('#' + code + '/ujian/akhir', 'Ujian akhir', '50 soal dari semua unit, 45 menit.', !full ? 'Perlu kode' : fa ? 'Nilai terbaik ' + fa : 'Mulai') +
       row('#' + code + '/hasil', 'Hasil ujian', 'Semua nilai ujianmu.', full ? 'Lihat' : 'Perlu kode') + '</div>';
   }
   function bookPage(code) {
@@ -603,7 +606,7 @@
       app.innerHTML = '<a class="crumb" href="' + page(LG) + '">← ' + esc(LG.lang) + '</a><section class="bh lang-' + LG.k + '"><span class="flag">' + esc(LG.flag) + '</span><div class="grow"><h1>' + esc(B.title) + '</h1><p>' + esc(sub) + '</p><p class="lv">' + esc(info.level) + ' · ' + total + ' pelajaran · 6 unit</p>' +
         (full ? '<div class="bar" aria-label="Kemajuan"><i style="width:' + Math.round(dc / total * 100) + '%"></i></div><p class="lv">' + dc + ' dari ' + total + ' pelajaran selesai</p>'
           : '<div class="ans"><a class="btn" href="' + buyUrl(code) + '" target="_blank" rel="noopener">Beli akses 1 bulan</a><a class="btn outl" href="#kode">Saya punya kode</a></div>') + '</div></section>' +
-        '<h2 class="sec">Pilih level, langsung belajar</h2>' + levels(LG, code) + howTo(code) + tulisCard(code) + '<h2 class="sec">' + esc(B.title) + '</h2>' + menu(code, B, full);
+        '<h2 class="sec">Pilih level, langsung belajar</h2>' + levels(LG, code) + simBlock(LG.k) + howTo(code) + tulisCard(code) + '<h2 class="sec">' + esc(B.title) + '</h2>' + menu(code, B, full);
       wirePdf(B);
     }).catch(function () { app.innerHTML = '<p class="msg err">Tidak bisa memuat pelajaran. Coba muat ulang halaman.</p>'; });
   }
@@ -1241,7 +1244,7 @@
       pane.innerHTML = '<table class="m-tb res"><tr><th>Unit</th><th>Ujian pelajaran</th><th>Ujian unit</th></tr>' + us.map(function (u) {
         var L = O.filter(function (x) { return x.unit === u; }), s = L.map(function (x) { return X[x.n]; }).filter(Boolean), av = s.length ? Math.round(s.reduce(function (a, b) { return a + b; }, 0) / s.length) : 0;
         return '<tr><td><b>' + u + '.</b> ' + esc(unitName(code, u)) + '</td><td>' + (s.length ? 'rata-rata <b>' + av + '</b> <small>' + s.length + ' dari ' + L.length + ' ujian</small>' : '<small>belum dikerjakan</small>') + '</td><td><a href="#' + code + '/ujian/' + u + '">' + cell(X['u' + u]) + '</a></td></tr>'; }).join('') +
-        (simNames(code) ? SG_UJIAN[code].map(function (e, i) { var v = lsGet('sg_ms_' + code, {})[((B.sims || [])[i] || {}).id]; return '<tr><td colspan="2"><b>Simulasi ' + esc(e.t) + '</b></td><td><a href="#' + code + '/s/' + i + '">' + (v ? '<b>' + esc(v) + '</b> <small>poin</small>' : '<small>belum dikerjakan</small>') + '</a></td></tr>'; }).join('') : '<tr><td colspan="2"><b>Ujian akhir level</b></td><td><a href="#' + code + '/ujian/akhir">' + cell(X.akhir) + '</a></td></tr>') + '</table><p class="small">Nilai ini tersimpan di perangkat ini, sebagai catatan belajar kamu sendiri.</p><div class="ans mt"><a class="btn blue" href="' + nextStep(code, total).href + '">Lanjut belajar</a><a class="btn ghost" href="#' + code + '/harian">Ulangan harian, 10 soal</a></div>';
+        '<tr><td colspan="2"><b>Ujian akhir level</b></td><td><a href="#' + code + '/ujian/akhir">' + cell(X.akhir) + '</a></td></tr>' + (simNames(code) ? SG_UJIAN[code].map(function (e, i) { var v = lsGet('sg_ms_' + code, {})[((B.sims || [])[i] || {}).id]; return '<tr><td colspan="2"><b>Simulasi ' + esc(e.t) + '</b></td><td><a href="#' + code + '/s/' + i + '">' + (v ? '<b>' + esc(v) + '</b> <small>poin</small>' : '<small>belum dikerjakan</small>') + '</a></td></tr>'; }).join('') : '') + '</table><p class="small">Nilai ini tersimpan di perangkat ini, sebagai catatan belajar kamu sendiri.</p><div class="ans mt"><a class="btn blue" href="' + nextStep(code, total).href + '">Lanjut belajar</a><a class="btn ghost" href="#' + code + '/harian">Ulangan harian, 10 soal</a></div>';
     }).catch(function () { app.innerHTML = '<p class="msg err">Tidak bisa memuat hasil ujian.</p>'; });
   }
 
