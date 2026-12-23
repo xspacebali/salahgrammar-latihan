@@ -1,7 +1,7 @@
 /* Kelas gratis bahasa Inggris, tiga layar: #gratis = peta 10 level, #gratis-L = peta pelajaran di level itu, #gratis-L-P = isi pelajaran (video, penjelasan, kuis). Isi: data/gratis-<level>.json (publik, gratis). */
 (function () {
   var box = document.getElementById('gvid'); if (!box) return;
-  var BASE = window.SG_BASE || '/', KEY = 'sg_gratis', PRIV = '<p class="gpriv">Pengen belajar lebih intensif dan privat? <a href="#privat">Klik di sini untuk ikut kelas privat kami</a>.</p>', IX = window.SG_GRATIS, cache = {}, pass = .8;
+  var BASE = window.SG_BASE || '/', KEY = 'sg_gratis', PRIV = '<p class="gpriv">Pengen belajar lebih intensif dan privat? <a href="#privat">Klik di sini untuk ikut kelas privat kami</a>.</p>', IX = window.SG_GRATIS, cache = {}, pass = 1;
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function rich(s) { return esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\*(.+?)\*/g, '<i lang="en">$1</i>'); }
   function get() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
@@ -35,7 +35,7 @@
     box.innerHTML = (n ? '<div class="gpr"><b>' + n + ' dari 105 pelajaran selesai</b><span class="gbar"><i style="width:' + (n / 105 * 100) + '%"></i></span></div>' : '') +
       trail(IX.map(function (L) {
         var c = count(L), all = c === L.v.length, cur = w && w[0] === L.n;
-        return { n: L.n, st: all ? 'ok' : cur ? 'now' : '', tag: cur ? (n ? 'Lanjut di sini' : 'Mulai dari sini') : '', t: 'Level ' + L.n, s: esc(L.t) + (c && !all ? ' (' + c + '/' + L.v.length + ')' : ''), href: '#gratis-' + L.n };
+        return { n: L.n, st: all ? 'ok' : cur ? 'now' : '', tag: cur ? (n ? 'Lanjut di sini' : 'Mulai dari sini') : '', t: 'Level ' + L.n, s: esc(L.d) + '<i>' + (c && !all ? c + ' dari ' : '') + L.v.length + ' video' + (c && !all ? ' selesai' : '') + '</i>', href: '#gratis-' + L.n };
       }).concat([{ fin: 1, st: '', t: w ? 'Selesai' : 'Kamu sudah selesai!' }]));
   }
   function load(l, cb) {
@@ -49,10 +49,10 @@
     var L = IX[l - 1], w = now(), f = 0, c = count(L); view('level');
     L.v.some(function (v, i) { if (!lulus(l + '-' + (i + 1))) { f = i + 1; return true; } });
     var early = w && w[0] < l;
-    box.innerHTML = '<a class="crumb" href="#gratis">&#8592; Peta level</a><h1 class="gh">Level ' + l + '<span>' + esc(L.t) + '</span></h1>' + (early ? warn(w) : '<p class="gpick">Kerjakan berurutan. Lulus kuis dulu, baru lanjut.</p>') +
+    box.innerHTML = '<a class="crumb" href="#gratis">&#8592; Peta level</a><h1 class="gh">Level ' + l + '<span>' + esc(L.d) + '</span></h1>' + (early ? warn(w) : '<p class="gpick">Mulai dari Pelajaran 1. Lanjut kalau semua jawaban kuisnya sudah benar.</p>') +
       trail(cache[l].map(function (x, i) {
         var p = i + 1, ok = lulus(l + '-' + p), cur = p === f && !early;
-        return { n: p, st: ok ? 'ok' : cur ? 'now' : '', tag: cur ? (c ? 'Lanjut di sini' : 'Mulai dari sini') : '', t: esc(x.t), s: mm(L.v[i][1]), href: '#gratis-' + l + '-' + p };
+        return { n: p, st: ok ? 'ok' : cur ? 'now' : '', tag: cur ? (c ? 'Lanjut di sini' : 'Mulai dari sini') : '', t: esc(x.t), s: esc((L.s || [])[i] || ''), href: '#gratis-' + l + '-' + p };
       }).concat([{ fin: 1, st: '', t: l < IX.length ? 'Lanjut ke Level ' + (l + 1) : 'Selesai', href: f || l === IX.length ? '' : '#gratis-' + (l + 1) }]), 1);
   }
   function lesson(l, p) {
@@ -68,7 +68,7 @@
   function quiz(d) {
     d.dataset.on = 1;
     var id = d.dataset.id, l = +id.split('-')[0], p = +id.split('-')[1], x = cache[l][p - 1], f = d.querySelector('form');
-    f.innerHTML = '<p class="mnote">Jawab tanpa melihat penjelasan dulu. Lulus kalau minimal ' + Math.ceil(x.q.length * pass) + ' dari ' + x.q.length + ' benar.</p>' + x.q.map(function (q, i) {
+    f.innerHTML = '<p class="mnote">Jawab tanpa melihat penjelasan dulu. Lulus kalau semua (' + x.q.length + ' soal) benar.</p>' + x.q.map(function (q, i) {
       var nm = 'g' + id + '_' + i;
       if (q.o) return '<fieldset data-i="' + i + '"><legend>' + (i + 1) + '. ' + rich(q.q) + '</legend>' + q.o.map(function (o, k) { return '<label><input type="radio" name="' + nm + '" value="' + k + '"/><span>' + rich(o) + '</span></label>'; }).join('') + '<p class="gwhy" hidden></p></fieldset>';
       return '<fieldset data-i="' + i + '"><legend>' + (i + 1) + '. ' + rich(q.q) + '</legend><input type="text" name="' + nm + '" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Jawaban nomor ' + (i + 1) + '" placeholder="Ketik jawabanmu"/><p class="gwhy" hidden></p></fieldset>';
@@ -87,7 +87,7 @@
       var good = ok / x.q.length >= pass, was = lulus(id), nx = nextOf(l, p), n = nx ? '<a class="btn' + (good ? '' : ' outl') + '" href="#gratis-' + nx[0] + (nx[0] === l || !good ? '-' + nx[1] : '') + '">' + (good ? 'Lanjut ke ' : 'Tetap buka ') + (nx[0] === l ? 'Pelajaran ' + nx[1] : 'Level ' + nx[0]) + '</a>' : '';
       set(id, { ok: good || !!was, s: ok, n: x.q.length });
       f.querySelector('.gact').hidden = true;
-      res.innerHTML = '<div class="' + (good ? 'gyes' : 'gnot') + '"><b>' + ok + ' dari ' + x.q.length + ' benar. ' + (good ? 'Kamu lulus!' : 'Belum lulus.') + '</b><p>' + (good ? (nx ? 'Kamu sudah paham materinya. Silakan lanjut.' : 'Kamu sudah menyelesaikan pelajaran terakhir. Selamat!') : 'Jangan lanjut dulu. Tonton ulang video ini dan baca penjelasannya, lalu coba kuisnya lagi. Pelajaran berikutnya memakai materi ini.') + '</p><div class="ans">' +
+      res.innerHTML = '<div class="' + (good ? 'gyes' : 'gnot') + '"><b>' + ok + ' dari ' + x.q.length + ' benar. ' + (good ? 'Kamu lulus!' : 'Belum lulus.') + '</b><p>' + (good ? (nx ? 'Kamu sudah paham materinya. Silakan lanjut.' : 'Kamu sudah menyelesaikan pelajaran terakhir. Selamat!') : 'Jangan lanjut dulu. Semua jawaban harus benar dulu. Tonton ulang videonya, baca penjelasannya, lalu coba kuisnya lagi.') + '</p><div class="ans">' +
         (good ? n : '<button type="button" class="btn" data-re="1">Tonton ulang video</button>') + '<button type="button" class="btn outl" data-ag="1">Ulangi kuis</button>' + (good ? '' : n) + '</div></div>';
       var re = res.querySelector('[data-re]'); if (re) re.onclick = function () { quiz(d); d.open = false; top(); };
       res.querySelector('[data-ag]').onclick = function () { quiz(d); d.scrollIntoView(); };
