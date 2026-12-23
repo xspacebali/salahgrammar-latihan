@@ -301,26 +301,18 @@
     if (still) last(); else go(false);
   }
 
-  // ---------- the five steps ----------
+  // ---------- one reading, at the top of lesson 1 (Alit, 23 Dec 2026: no separate introduction, no steps) ----------
   function chip(x) { return '<span class="kc k' + x[x.length - 1] + '">' + x[0] + (x.length > 2 ? '<small>' + x[1] + '</small>' : '') + '</span>'; }
-  function steps(k, H) {
-    var D = S[k], L = k === 'jp' ? 'ja' : k;
-    return [
-      { t: 'Seperti apa bahasanya', r: function (p) {
-        p.innerHTML = '<div id="kna"></div><div class="fc"><h2>Seperti apa bahasa ' + D.nama + ' itu?</h2><p>' + D.lead + '</p><div class="kf">' + D.facts.map(function (f) { return '<div><b>' + f[0] + '</b><span>' + f[1] + '</span></div>'; }).join('') + '</div><p>' + D.use + '</p>' + (D.src ? '<p class="small">' + D.src + '</p>' : '') + '</div>';
-        show(p.querySelector('#kna'), k, H); } },
-      { t: 'Kata yang sudah kamu tahu', r: function (p) {
-        p.innerHTML = '<div class="fc"><h2>' + D.knowT + '</h2><p>' + D.knowP + '</p><div id="knq"></div></div>';
-        H.quiz(p.querySelector('#knq'), D.know.map(function (w) { return { stem: H.btn(w[2], w[1], 'Putar kata') + '<span class="jp kw" lang="' + L + '">' + w[0] + '</span>', opts: w[4], ans: w[4].indexOf(w[3]), show: H.esc(w[5]) }; }), 'Lihat, kamu sudah mengenali 5 kata sebelum pelajaran pertama dimulai.'); } },
-      { t: k === 'jp' ? 'Tulisannya' : 'Bunyinya', r: function (p) {
-        p.innerHTML = '<div class="fc"><h2>' + D.sndT + '</h2><p>' + D.sndP + '</p><div class="ks">' + D.snd.map(function (s) { return '<div>' + H.btn(D.book, s[3], 'Putar bunyi') + '<div><b class="jp" lang="' + L + '">' + s[0] + '</b> <span class="kr">' + s[1] + '</span><p>' + s[2] + '</p><small>Contoh: <span class="jp" lang="' + L + '">' + s[4] + '</span></small></div></div>'; }).join('') + '</div></div>'; } },
-      { t: 'Kalimat pertamamu', r: function (p) {
-        p.innerHTML = '<div class="fc"><h2>' + D.senT + '</h2><div class="kz"><p class="small">Indonesia</p><div class="kl">' + D.sen.i.map(chip).join('') + '</div><p class="small">' + D.nama + '</p><div class="kl jp" lang="' + L + '">' + D.sen.w.map(chip).join('') + '</div>' + H.btn(D.sen.b || D.book, D.sen.a, 'Putar kalimat') + '</div><p>' + D.senP + '</p></div>' +
-          '<div class="k2"><div class="fc"><h3>Yang mudah untukmu</h3><ul class="ky">' + D.easy.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul></div><div class="fc"><h3>Yang menantang, dan cara kita mengatasinya</h3><dl class="kh">' + D.hard.map(function (x) { return '<dt>' + x[0] + '</dt><dd>' + x[1] + '</dd>'; }).join('') + '</dl></div></div>'; } },
-      { t: 'Cek dan berangkat', r: function (p) {
-        p.innerHTML = '<div class="fc"><h2>Yang sudah kamu bawa pulang</h2><p>Tiga pertanyaan singkat, tidak dinilai.</p><div id="knc"></div></div><div class="fc"><h2>Sekarang, percakapan pertamamu</h2><p>' + D.first + '</p><p>Setiap pelajaran memakai alur yang sama: dengar ceritanya, kenali katanya, pahami polanya, ucapkan, lalu latihan. Sekitar 20 sampai 30 menit.</p></div>';
-        H.quiz(p.querySelector('#knc'), D.check.map(function (c) { var o = H.shuffle(c[1]); return { stem: '<span>' + c[0] + '</span>', opts: o, ans: o.indexOf(c[1][0]), show: c[2] }; }), 'Kamu siap untuk Pelajaran 1.'); } }
-    ];
+  function page(art, k, H) {
+    var D = S[k], L = k === 'jp' ? 'ja' : k, d = document.createElement('div'); d.className = 'kin';
+    var story = D.first.replace(/^Di Pelajaran 1, /, '').replace(/ Setelah itu, giliran kamu\.$/, '');
+    d.innerHTML = '<h3>Seperti apa bahasa ' + D.nama + ' itu?</h3><p>' + D.lead + '</p><div class="kna"></div><div class="kf">' + D.facts.map(function (f) { return '<div><b>' + f[0] + '</b><span>' + f[1] + '</span></div>'; }).join('') + '</div><p>' + D.use + '</p>' + (D.src ? '<p class="small">' + D.src + '</p>' : '') +
+      '<h3>' + D.knowT + '</h3><p>Putar, lalu perhatikan betapa miripnya dengan kata yang sudah kamu pakai.</p><table class="vt"><tbody>' + D.know.map(function (w) { return '<tr><td>' + H.btn(w[2], w[1], 'Putar kata') + '</td><td class="jp" lang="' + L + '">' + w[0] + '</td><td><b>' + H.esc(w[3]) + '</b><br><small>' + H.esc(w[5]) + '</small></td></tr>'; }).join('') + '</tbody></table>' +
+      '<h3>' + D.sndT + '</h3><p>' + D.sndP + '</p><div class="ks">' + D.snd.map(function (s) { return '<div>' + H.btn(D.book, s[3], 'Putar bunyi') + '<div><b class="jp" lang="' + L + '">' + s[0] + '</b> <span class="kr">' + s[1] + '</span><p>' + s[2] + '</p><small>Contoh: <span class="jp" lang="' + L + '">' + s[4] + '</span></small></div></div>'; }).join('') + '</div>' +
+      '<h3>' + D.senT + '</h3><div class="kz"><p class="small">Indonesia</p><div class="kl">' + D.sen.i.map(chip).join('') + '</div><p class="small">' + D.nama + '</p><div class="kl jp" lang="' + L + '">' + D.sen.w.map(chip).join('') + '</div>' + H.btn(D.sen.b || D.book, D.sen.a, 'Putar kalimat') + '</div><p>' + D.senP + '</p>' +
+      '<h3>Yang mudah untukmu</h3><ul class="ky">' + D.easy.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul><h3>Yang menantang, dan cara kita mengatasinya</h3><dl class="kh">' + D.hard.map(function (x) { return '<dt>' + x[0] + '</dt><dd>' + x[1] + '</dd>'; }).join('') + '</dl>' +
+      '<h3>Percakapan pertamamu</h3><p>' + story.charAt(0).toUpperCase() + story.slice(1) + '</p>';
+    art.insertBefore(d, art.firstChild); show(d.querySelector('.kna'), k, H);
   }
-  window.SG_KENALAN = { has: function (k) { return !!S[k]; }, steps: steps, data: S };
+  window.SG_KENALAN = { has: function (k) { return !!S[k]; }, page: page, data: S };
 })();
