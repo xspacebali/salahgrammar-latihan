@@ -358,7 +358,7 @@
     var LG = langOf(code), n = L.n;
     var side = LG.books.map(function (b) {
       var me = b.code === code, own = !!access(b.code);
-      return '<details class="lv" data-c="' + b.code + '"' + (me ? ' open' : '') + '><summary><b>' + esc(b.title.split(' ').pop()) + '</b><small>' + esc(b.level) + '</small><span class="tag' + (own ? ' ok' : '') + '">' + (own ? 'Terbuka' : b.code[2] === '1' ? 'Coba gratis' : 'Perlu kode') + '</span></summary><div class="us">' + (me ? sideUnits(code, B.outline || B.lessons, L, cur) : '<p class="small">Memuat…</p>') + '</div></details>';
+      return '<details class="lv" data-c="' + b.code + '"' + (me ? ' open' : '') + '><summary><b>Level ' + esc(b.title.split(' ').pop()) + '</b><small>' + esc(b.level) + '</small><span class="tag' + (own ? ' ok' : '') + '">' + (own ? 'Terbuka' : b.code[2] === '1' ? 'Coba gratis' : 'Perlu kode') + '</span></summary><div class="us">' + (me ? sideUnits(code, B.outline || B.lessons, L, cur) : '<p class="small">Memuat…</p>') + '</div></details>';
     }).join('');
     app.innerHTML = '<div class="lay"><aside class="side" aria-label="Daftar isi"><div class="side-h"><a class="crumb" href="#' + code + '">← ' + esc(B.title) + '</a><button type="button" class="side-x">Tutup</button></div><p class="side-t">Daftar isi ' + esc(LG.lang) + '</p>' + side + '</aside><div class="rd"><div class="fl-r"><a class="crumb" href="#' + code + '">← ' + esc(B.title) + '</a>' + togglesHtml(code) + '</div>' +
       '<div class="rd-b"><button type="button" class="rd-s" id="rs" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Daftar isi</button>' + (extra || '') + '</div>' + pathBar(code, n, cur) +
@@ -560,7 +560,7 @@
     return { own: own, dc: dc, href: own ? x.href : stepHref(buyer ? code : code.slice(0, 2) + '1', 1, 0), act: buyer ? 'Beli akses' : !own ? 'Coba gratis' : go ? 'Lanjut pelajaran ' + x.n : 'Mulai belajar', sub: buyer ? 'Buka level ini dengan kode akses' : !own ? 'Pelajaran 1 level Dasar, tanpa kode' : go ? x.label.replace(/^./, function (c) { return c.toUpperCase(); }) : 'Mulai dari pelajaran 1' };
   }
   function levels(LG, code) {
-    return '<nav class="lvls" aria-label="Pilih level">' + LG.books.map(function (b) { var x = startOf(b.code); return '<a href="' + x.href + '"' + (b.code === code ? ' class="on"' : '') + '><b>' + esc(b.title.split(' ').pop()) + '</b><small>' + esc(b.level) + (x.own ? ' · ' + x.dc + '/60 selesai' : '') + '</small><span class="go">' + x.act + ' →</span></a>'; }).join('') + '</nav>';
+    return '<nav class="lvls" aria-label="Pilih level">' + LG.books.map(function (b) { var x = startOf(b.code); return '<a href="' + x.href + '"' + (b.code === code ? ' class="on"' : '') + '><b>Level ' + esc(b.title.split(' ').pop()) + '</b><small>' + esc(b.level) + (x.own ? ' · ' + x.dc + '/60 selesai' : '') + '</small><span class="go">' + x.act + ' →</span></a>'; }).join('') + '</nav>';
   }
   function menu(code, B, full) {
     var x = startOf(code), fa = exScores(code).akhir || 0, mb = B.pdf && B.pdf.f ? String(B.pdf.mb).replace('.', ',') + ' MB' : '';
