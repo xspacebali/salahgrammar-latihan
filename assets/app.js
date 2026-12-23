@@ -60,7 +60,7 @@
   applyPref();
 
   var mem = {};   // book code -> content
-  var CONTENT_V = 4;   // raise when the book content changes: buyers' browsers then download it again
+  var CONTENT_V = 5;   // raise when the book content changes: buyers' browsers then download it again
   function access(code) {
     var a = lsGet('sg_acc_' + code, null), m = a ? null : master();
     return a || (m ? { code: m.code, master: 1, checked: (m.seen || {})[code], v: (m.ver || {})[code] } : null);
@@ -108,6 +108,14 @@
     var fin = player.onended; player.onerror = function () { speak(book, a, fin); };
     var p = player.play(); if (p && p.catch) p.catch(function () { if (!player.error && btn) btn.classList.remove('on'); });
   }
+  // Lesson 1 opens with sound (Alit, 23 Dec 2026). wake() plays a moment of silence: it resolves when the browser allows sound, and the first click on the site unlocks the player on iPhones.
+  var QUIET = 'data:audio/wav;base64,UklGRrQBAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YZABAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA';
+  function wake() {
+    if (!player.paused) return Promise.resolve();
+    player.onended = player.onerror = null; player.src = QUIET;
+    return Promise.resolve(player.play());
+  }
+  document.addEventListener('click', function () { wake().catch(function () {}); }, { capture: true, once: true });
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('.play');
     if (b && b.dataset.a) { queue = []; play(b.dataset.b, b.dataset.a, b); }
@@ -160,8 +168,8 @@
     var info = bookInfo(code), LG = langOf(code), pack = (window.SG_PACK || {})[code.slice(0, 2)], n = (String(path || '').match(/^(?:buku\/)?([1-9]\d*)/) || [])[1]; closePop();
     var what = n ? 'Pelajaran ' + n : path === 'sim' && simNames(code) ? 'Simulasi ' + esc(simNames(code)) : /ujian|harian/.test(path) ? 'Bagian ujian ini' : path === 'pdf' ? 'Buku PDF' : 'Bagian ini';
     var d = el('<dialog id="buy" class="buy" aria-labelledby="buy-t"><button type="button" class="buy-x" aria-label="Tutup">×</button><h2 id="buy-t">Perlu kode akses</h2><p>' + what + ' ada di <b>' + esc(info.title) + '</b>. Kamu perlu membeli kode akses untuk melanjutkan belajar. Langsung beli di sini:</p>' +
-      '<a class="buy-o main" href="' + buyUrl(code) + '" target="_blank" rel="noopener"><span><b>' + esc(info.title) + '</b><small>60 pelajaran dengan audio, latihan, ujian, dan buku PDF untuk dibaca offline. Akses 30 hari.</small></span><strong>Rp 110.000</strong></a>' +
-      (pack ? '<a class="buy-o" href="' + pack + '" target="_blank" rel="noopener"><span><b>Paket 3 level ' + esc(LG.lang) + '</b><small>Satu kode untuk Dasar, Menengah, dan Lanjut. Akses 30 hari.</small></span><strong>Rp 297.000</strong></a>' : '') +
+      '<a class="buy-o main" href="' + buyUrl(code) + '" target="_blank" rel="noopener"><span><b>' + esc(info.title) + '</b><small>60 pelajaran dengan audio, latihan, ujian, dan buku PDF untuk dibaca offline. Akses 30 hari.</small>' + (simNames(code) ? '<small><b>Termasuk simulasi ujian:</b> ' + esc(simNames(code)) + '.</small>' : '') + '</span><strong>Rp 110.000</strong></a>' +
+      (pack ? '<a class="buy-o" href="' + pack + '" target="_blank" rel="noopener"><span><b>Paket 3 level ' + esc(LG.lang) + '</b><small>Satu kode untuk Dasar, Menengah, dan Lanjut. Akses 30 hari.</small>' + (simNames(code.slice(0, 2) + '3') ? '<small><b>Termasuk simulasi ujian di akhir level Lanjut:</b> ' + esc(simNames(code.slice(0, 2) + '3')) + '.</small>' : '') + '</span><strong>Rp 297.000</strong></a>' : '') +
       '<p class="small">Kode dikirim ke email kamu setelah pembayaran di Lynk.</p><div class="ans"><a class="btn ghost" href="#kode">Saya sudah punya kode</a></div></dialog>');
     document.body.appendChild(d);
     d.addEventListener('click', function (e) { if (e.target === d || e.target.closest('.buy-x') || e.target.closest('a[href="#kode"]')) d.close(); });
@@ -210,6 +218,7 @@
     if ((m = h.match(/^([a-z]{2}\d)\/buku(?:\/(\d+))?$/))) return readPage(m[1], +m[2] || 0);
     if ((m = h.match(/^([a-z]{2}\d)\/(?:harian|workout)$/)) && bookInfo(m[1])) return dailyPage(m[1]);
     if ((m = h.match(/^([a-z]{2}\d)\/(sim|s\/\d+)$/)) && bookInfo(m[1]) && simNames(m[1])) return simPage(m[1], m[2]);
+    if ((m = h.match(/^([a-z]{2})[12]\/sim$/)) && simNames(m[1] + '3')) { location.replace('#' + m[1] + '3/sim'); return; }   // simulations are at the end of Lanjut
     if ((m = h.match(/^([a-z]{2}\d)\/ujian\/akhir$/)) && simNames(m[1])) { location.replace('#' + m[1] + '/sim'); return; }   // the level exam is the real-exam simulation (Alit, 23 Dec 2026)
     if ((m = h.match(/^([a-z]{2}\d)\/ujian\/([1-6]|akhir)$/)) && bookInfo(m[1])) return unitExam(m[1], m[2]);
     if ((m = h.match(/^([a-z]{2}\d)\/(\d+)\/(latihan|ujian)$/)) && +m[2] && bookInfo(m[1])) return (m[3] === 'ujian' ? lessonExam : exercisePage)(m[1], +m[2]);
@@ -345,7 +354,8 @@
   }
   function isOpen(B, n) { return !B.sample || B.lessons.some(function (l) { return l.n === n; }); }
   /** the frame around reading, exercises and exam: contents of all three levels on the left (behind a button on phones), path on top. */
-  function simNames(code) { var x = (window.SG_UJIAN || {})[code]; return x ? x.map(function (e) { return e.t; }).join(' dan ') : ''; }
+  function simNames(code) { var x = (window.SG_UJIAN || {})[code]; return x ? andList(x.map(function (e) { return e.t; })) : ''; }
+  function andList(x) { return x.length < 2 ? x.join('') : x.slice(0, -1).join(', ') + (x.length > 2 ? ',' : '') + ' dan ' + x[x.length - 1]; }
   function simPage(code, path) {
     app.innerHTML = '<p class="small">Memuat…</p>';
     loadBook(code).then(function (B) {
@@ -519,7 +529,7 @@
         after: function (pass) {
           if (!pass) return '<a class="btn blue" href="' + stepHref(code, n, 0) + '">Baca lagi pelajaran ini</a>' + AGAIN;
           var end = n % 10 === 0 && !B.sample;
-          return (end ? '<a class="btn blue" href="#' + code + '/ujian/' + L.unit + '">Lanjut: ujian unit ' + L.unit + ' →</a>' : n < total ? '<a class="btn blue" href="' + stepHref(code, n + 1, 0) + '">Lanjut: pelajaran ' + (n + 1) + ' →</a>' : '<a class="btn blue" href="#' + code + '/ujian/akhir">Lanjut: ' + (simNames(code) ? 'simulasi ' + simNames(code) : 'ujian akhir level') + ' →</a>') + AGAIN;
+          return (end ? '<a class="btn blue" href="#' + code + '/ujian/' + L.unit + '">Lanjut: ujian unit ' + L.unit + ' →</a>' : n < total ? '<a class="btn blue" href="' + stepHref(code, n + 1, 0) + '">Lanjut: pelajaran ' + (n + 1) + ' →</a>' : '<a class="btn blue" href="#' + code + '/ujian/akhir">Lanjut: ' + (simNames(code) ? 'simulasi ujian' : 'ujian akhir level') + ' →</a>') + AGAIN;
         } });
     }).catch(function () { app.innerHTML = '<p class="msg err">Tidak bisa memuat ujian.</p>'; });
   }
@@ -636,7 +646,7 @@
       if (!L) return lockedPage(code, n, B);
       lsSet('sg_read_' + code, n); document.title = 'Buku ' + B.title + ', pelajaran ' + n + ' · salahgrammar';
       var pane = frame(code, B, L, 0, '<div class="rd-z" role="group" aria-label="Ukuran huruf"><button type="button" data-z="-1" aria-label="Perkecil huruf">A−</button><button type="button" data-z="1" aria-label="Perbesar huruf">A+</button></div>'); bookTab(pane, code, L);
-      if (n === 1 && hasKen(code)) SG_KENALAN.page(pane.querySelector('.read'), code.slice(0, 2), { esc: esc, icon: ICON, btn: playBtn, play: function (b, a) { queue = []; play(b, a); } });   // lesson 1 opens with the language itself
+      if (n === 1 && hasKen(code)) SG_KENALAN.page(pane.querySelector('.read'), code.slice(0, 2), { esc: esc, icon: ICON, btn: playBtn, wake: wake, play: function (b, a) { if (playing || !player.paused) return; queue = []; play(b, a); } });   // lesson 1 opens with the language itself
       document.getElementById('nav').innerHTML = '<div class="nxt"><div><b>Sudah paham bacaannya?</b><small>Kerjakan soalnya sekarang, selagi masih ingat.</small></div><a class="btn" href="' + stepHref(code, n, 1) + '">Lanjut: latihan soal →</a></div>';
       if (window.IntersectionObserver) { var io = new IntersectionObserver(function (e) { if (e[0].isIntersecting) { markRead(code, n); io.disconnect(); } }); io.observe(app.querySelector('.nxt')); } else markRead(code, n);
       var Z = [.9, 1, 1.12, 1.25, 1.4]; function z() { pane.style.zoom = Z[pref.z == null ? 1 : pref.z]; } z();

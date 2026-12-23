@@ -275,14 +275,14 @@
   function show(host, k, H) {
     var D = S[k], timers = [], run = 0, still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     host.innerHTML = '<div class="kn lang-' + k + (still ? ' still' : '') + '"><div class="kn-stage"><svg viewBox="0 0 960 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">' + ART[k] + D.who + '</svg><div class="kn-w" aria-live="polite"></div></div>' +
-      '<div class="kn-b"><p class="kn-c"></p><button class="btn sm" type="button">' + H.icon + ' Putar dengan suara</button></div></div>';
+      '<div class="kn-b"><p class="kn-c"></p><button class="btn sm" type="button">' + H.icon + ' Putar lagi</button></div></div>';
     var box = host.firstChild, W = box.querySelector('.kn-w'), C = box.querySelector('.kn-c'), B = box.querySelector('button');
     function word(b) {
       return '<div class="kn-t jp" lang="' + (k === 'jp' ? 'ja' : k) + '">' + (D.whole ? [b.w] : Array.from(b.w)).map(function (c, i) { return '<span class="' + ((b.off || []).indexOf(i) >= 0 ? 'off ' : '') + ((b.glue || []).indexOf(i) >= 0 ? 'glue' : '') + '" style="--i:' + i + '">' + c + (b.sub ? '<small>' + b.sub[i] + '</small>' : '') + '</span>'; }).join('') + '</div>';
     }
     function last() {
       W.innerHTML = '<div class="kn-sum">' + D.beats.map(function (b) { return '<div>' + word(b) + '<p><b>' + b.say + '</b> ' + H.esc(b.id) + '</p></div>'; }).join('') + '</div>'; box.classList.add('done');
-      C.textContent = D.end; B.innerHTML = H.icon + ' Putar dengan suara';
+      C.textContent = D.end; 
     }
     function go(sound) {
       timers.forEach(clearTimeout); timers = []; var me = ++run, i = 0; box.classList.remove('done', 'kn-run'); void box.offsetWidth; box.classList.add('kn-run');
@@ -297,8 +297,21 @@
       }
       timers.push(setTimeout(beat, 1500));
     }
-    B.onclick = function () { B.innerHTML = H.icon + ' Putar lagi'; go(true); };
-    if (still) last(); else go(false);
+    B.onclick = function () { go(true); };
+    if (still) { last(); return; }
+    // sound is on from the start; when the browser refuses it (page opened without a click), it starts with the first tap
+    H.wake().then(function () { go(true); }, function (e) {
+      if (!e || e.name !== 'NotAllowedError') { go(true); return; }
+      go(false); C.insertAdjacentHTML('afterend', '<span class="kn-h small">Ketuk layar untuk suara</span>');
+      function first(ev) {
+        document.removeEventListener('click', first); document.removeEventListener('keydown', first);
+        if (!document.contains(box)) return;
+        var h = box.querySelector('.kn-h'); if (h) h.remove();
+        var t = ev.target; if (t.closest && (t.closest('.play, a') || B.contains(t))) return;
+        go(true);
+      }
+      document.addEventListener('click', first); document.addEventListener('keydown', first);
+    });
   }
 
   // ---------- one reading, at the top of lesson 1 (Alit, 23 Dec 2026: no separate introduction, no steps) ----------
