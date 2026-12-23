@@ -183,7 +183,7 @@
     { q: F('Si me lo hubieras dicho, te ___ ayudado.'), o: [F('habría'), F('había'), F('haya')], a: 0, lv: 4 }
     ] };
   F = T('de');
-  S.de = { bcp: 'de-DE', name: 'Bahasa Jerman', flag: 'De', levels: ['setara A1–A2', 'setara B1', 'setara B2'], ready: false,
+  S.de = { bcp: 'de-DE', name: 'Bahasa Jerman', flag: 'De', levels: ['setara A1–A2', 'setara B1', 'setara B2'], ready: true,
     keys: 'ä ö ü ß',
     blurb: 'Dari salam pertama sampai berdebat. Cara baca dengan ejaan Indonesia, percakapan di Leipzig, dan budaya.',
     hint: 'Huruf besar dan tanda baca tidak dinilai. Untuk ä, ö, ü, ß, pakai tombol di bawah kotak, atau ketik ae, oe, ue, ss.',
@@ -209,5 +209,5 @@
     { q: F('Er tut so, als ob er nichts ___.'), o: [F('wüsste'), F('weißt'), F('gewusst')], a: 0, lv: 4 }
     ] };
   window.SG_LANGS = S;
-  window.SG_BUY = { es1: 'https://lynk.id/salahgrammar/vqxo444rymyw', es2: 'https://lynk.id/salahgrammar/dore224yp9xe', es3: 'https://lynk.id/salahgrammar/m4xennp8rg12', ar1: 'https://lynk.id/salahgrammar/13e2lzdd9wew', ar2: 'https://lynk.id/salahgrammar/23e1yxvn4gn5', ar3: 'https://lynk.id/salahgrammar/p2x1qpkm4rqm', ko1: 'https://lynk.id/salahgrammar/2qelj29j1wee', ko2: 'https://lynk.id/salahgrammar/84e2w983kqjj', ko3: 'https://lynk.id/salahgrammar/q3xw8gk340kg', zh1: 'https://lynk.id/salahgrammar/znxo7n989dy9', zh2: 'https://lynk.id/salahgrammar/5me9zmjvn79q', zh3: 'https://lynk.id/salahgrammar/pkxd3ky71lkq', nl1: 'https://lynk.id/salahgrammar/zvx0llqqgm1j', nl2: 'https://lynk.id/salahgrammar/okxjoonr83n1', nl3: 'https://lynk.id/salahgrammar/8pen6rprrj48', jp1: 'https://lynk.id/salahgrammar/r3k1mxrer5v0', jp2: 'https://lynk.id/salahgrammar/znx4m9d1ryw3', jp3: 'https://lynk.id/salahgrammar/3xedl44kljm9', fr1: 'https://lynk.id/salahgrammar/9vk5mxl69vkw', fr2: 'https://lynk.id/salahgrammar/4xe2jdd032xl', fr3: 'https://lynk.id/salahgrammar/7me8z55rk814' };   // Lynk product pages
+  window.SG_BUY = { de1: 'https://lynk.id/salahgrammar/r3k2oyn8ndg4', de2: 'https://lynk.id/salahgrammar/jdxm07n9y8zw', de3: 'https://lynk.id/salahgrammar/k8x204mkwv07', es1: 'https://lynk.id/salahgrammar/vqxo444rymyw', es2: 'https://lynk.id/salahgrammar/dore224yp9xe', es3: 'https://lynk.id/salahgrammar/m4xennp8rg12', ar1: 'https://lynk.id/salahgrammar/13e2lzdd9wew', ar2: 'https://lynk.id/salahgrammar/23e1yxvn4gn5', ar3: 'https://lynk.id/salahgrammar/p2x1qpkm4rqm', ko1: 'https://lynk.id/salahgrammar/2qelj29j1wee', ko2: 'https://lynk.id/salahgrammar/84e2w983kqjj', ko3: 'https://lynk.id/salahgrammar/q3xw8gk340kg', zh1: 'https://lynk.id/salahgrammar/znxo7n989dy9', zh2: 'https://lynk.id/salahgrammar/5me9zmjvn79q', zh3: 'https://lynk.id/salahgrammar/pkxd3ky71lkq', nl1: 'https://lynk.id/salahgrammar/zvx0llqqgm1j', nl2: 'https://lynk.id/salahgrammar/okxjoonr83n1', nl3: 'https://lynk.id/salahgrammar/8pen6rprrj48', jp1: 'https://lynk.id/salahgrammar/r3k1mxrer5v0', jp2: 'https://lynk.id/salahgrammar/znx4m9d1ryw3', jp3: 'https://lynk.id/salahgrammar/3xedl44kljm9', fr1: 'https://lynk.id/salahgrammar/9vk5mxl69vkw', fr2: 'https://lynk.id/salahgrammar/4xe2jdd032xl', fr3: 'https://lynk.id/salahgrammar/7me8z55rk814' };   // Lynk product pages
 })();
