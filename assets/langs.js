@@ -53,6 +53,32 @@
     { q: F('Ik heb het niet ___ doen.'), o: [F('kunnen'), F('gekund'), F('kon')], a: 0, lv: 4 },
     { q: F('We gaan, ___ het regent.'), o: [F('tenzij'), F('mits niet'), F('behalve')], a: 0, lv: 4 }
     ] };
+  F = T('ru');
+  S.ru = { bcp: 'ru-RU', name: 'Bahasa Rusia', flag: 'Я', levels: ['setara A1–A2', 'setara B1', 'setara B2'], ready: true,
+    keys: 'й ц у к е н г ш щ з х ъ|ф ы в а п р о л д ж э|я ч с м и т ь б ю ё',
+    blurb: 'Dari huruf Kiril pertama sampai berdebat. Cara baca dengan ejaan Indonesia, percakapan, dan budaya.',
+    hint: 'Huruf besar, tanda baca, dan tanda tekanan tidak dinilai. Pakai keyboard Rusia yang muncul di bawah kotak, atau ketik dengan huruf Latin (misalnya spasibo).',
+    why: ['Mulai dari awal: huruf, salam, dan kalimat pertama. Level Dasar dibuat untuk kamu.',
+      'Dasar kamu sudah ada. Level Dasar akan merapikan bagian yang belum kuat: kasus, bentuk lampau, dan pasangan kata kerja.',
+      'Kamu sudah menguasai dasar setara A2. Lanjutkan ke level Menengah (setara B1).',
+      'Aspek dan pengandaian sudah kamu kuasai. Level Lanjut (setara B2) cocok untuk kamu.'],
+    test: [
+    { q: 'Bagaimana membaca ' + F('ресторан') + '?', o: ['restoran', 'pektopah', 'pestopan'], a: 0, lv: 1 },
+    { q: '"Nama saya Sari." =', o: [F('Меня зовут Сари.'), F('Я зовут Сари.'), F('Моя зовут Сари.')], a: 0, lv: 1 },
+    { q: F('Это ___ комната.'), o: [F('моя'), F('мой'), F('моё')], a: 0, lv: 1 },
+    { q: F('Он ___ по-русски.'), o: [F('говорит'), F('говорят'), F('говорю')], a: 0, lv: 1 },
+    { q: F('Я живу в ___.'), o: [F('Москве'), F('Москва'), F('Москву')], a: 0, lv: 1 },
+    { q: F('У меня нет ___.'), o: [F('времени'), F('время'), F('временем')], a: 0, lv: 2 },
+    { q: F('Вчера она ___ дома.'), o: [F('была'), F('был'), F('будет')], a: 0, lv: 2 },
+    { q: F('Я пью чай с ___.'), o: [F('сахаром'), F('сахар'), F('сахара')], a: 0, lv: 2 },
+    { q: F('Я уже ___ эту книгу. Вот она, возьми.'), o: [F('прочитал'), F('читал бы'), F('читаю')], a: 0, lv: 2 },
+    { q: F('Позвони ___ вечером.'), o: [F('маме'), F('маму'), F('мамой')], a: 0, lv: 2 },
+    { q: F('Если бы у меня было время, я ___ с тобой.'), o: [F('пошёл бы'), F('пойду'), F('иду')], a: 0, lv: 3 },
+    { q: F('Я хочу, чтобы ты ___.'), o: [F('пришёл'), F('придёшь'), F('приходишь')], a: 0, lv: 3 },
+    { q: F('Это друг, ___ я помог.'), o: [F('которому'), F('который'), F('которого')], a: 0, lv: 3 },
+    { q: F('___ домой, он сразу лёг спать.'), o: [F('Придя'), F('Приходящий'), F('Пришедший')], a: 0, lv: 4 },
+    { q: F('Дом, ___ в прошлом году, уже продан.'), o: [F('построенный'), F('построивший'), F('строящий')], a: 0, lv: 4 }
+    ] };
   window.SG_LANGS = S;
   window.SG_BUY = { nl1: 'https://lynk.id/salahgrammar/zvx0llqqgm1j', nl2: 'https://lynk.id/salahgrammar/okxjoonr83n1', nl3: 'https://lynk.id/salahgrammar/8pen6rprrj48', jp1: 'https://lynk.id/salahgrammar/r3k1mxrer5v0', jp2: 'https://lynk.id/salahgrammar/znx4m9d1ryw3', jp3: 'https://lynk.id/salahgrammar/3xedl44kljm9', fr1: 'https://lynk.id/salahgrammar/9vk5mxl69vkw', fr2: 'https://lynk.id/salahgrammar/4xe2jdd032xl', fr3: 'https://lynk.id/salahgrammar/7me8z55rk814' };   // Lynk product pages
 })();
