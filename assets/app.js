@@ -184,6 +184,7 @@
     if ((m = h.match(/^tes-(\w\w)$/)) && isOn(m[1])) return testPage(m[1]);
     if ((m = h.match(/^sertifikat-(\w+)$/))) return certPage(m[1]);
     if ((m = h.match(/^([a-z]{2}\d)(?:\/(.*))?$/)) && isP(m[1])) return programPage(m[1], m[2] || '');
+    if ((m = h.match(/^([a-z]{2}\d)\/buku(?:\/(\d+))?$/))) return readPage(m[1], +m[2] || 0);
     if ((m = h.match(/^(\w+)\/(\d+)(?:\/(\w+))?$/))) return lessonPage(m[1], +m[2], m[3]);
     if ((m = h.match(/^([a-z]{2}\d)$/))) return bookPage(m[1]);
     home();
@@ -246,16 +247,16 @@
   function pdfBtn(B, cls) { return B && B.pdf && B.pdf.f ? '<button class="btn ' + (cls || 'outl') + '" data-pdf>Unduh PDF <small>' + String(B.pdf.mb).replace('.', ',') + ' MB</small></button>' : ''; }
   function wirePdf(B) {
     app.querySelectorAll('[data-pdf]').forEach(function (btn) {
-      var label = btn.innerHTML;
+      var lb = btn.querySelector('[data-lbl]') || btn, label = lb.innerHTML;
       btn.onclick = function () {
-        btn.disabled = true; btn.textContent = 'Menyiapkan PDF…';
+        btn.disabled = true; lb.textContent = lb === btn ? 'Menyiapkan PDF…' : 'Menyiapkan…';
         fetch(media(B.code) + 'pdf/' + B.pdf.f).then(function (r) { if (!r.ok) throw new Error('pdf'); return r.arrayBuffer(); })
           .then(function (buf) { return crypto.subtle.importKey('raw', b64(B.pdf.k), 'AES-GCM', false, ['decrypt']).then(function (k) { return crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(B.pdf.iv) }, k, buf); }); })
           .then(function (pdf) {
             var a = document.createElement('a'), u = URL.createObjectURL(new Blob([pdf], { type: 'application/pdf' }));
             a.href = u; a.download = B.pdf.n; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 60000);
-            btn.disabled = false; btn.innerHTML = label;
-          }).catch(function () { btn.disabled = false; btn.textContent = 'Gagal, coba lagi'; });
+            btn.disabled = false; lb.innerHTML = label;
+          }).catch(function () { btn.disabled = false; lb.textContent = 'Gagal, coba lagi'; });
       };
     });
   }
@@ -292,6 +293,17 @@
     var ken = code[2] === '1' && window.SG_KENALAN && SG_KENALAN.has(code.slice(0, 2));
     return '<div class="prev"><div class="pages"><img src="' + BASE + 'sampel/' + code + '-1.jpg?v=3" alt="Tampilan pelajaran di HP" loading="lazy"><img src="' + BASE + 'sampel/' + code + '-2.jpg?v=3" alt="Tampilan latihan di HP" loading="lazy"></div><div><h3>Coba dulu, gratis</h3><p>' + (ken ? 'Mulai dari kenalan dengan bahasanya, lalu ambil dua pelajaran penuh.' : 'Ambil dua pelajaran penuh.') + ' Setiap pelajaran berjalan selangkah demi selangkah: dengar ceritanya, kenali katanya, pahami polanya, ucapkan, lalu latihan.</p><audio controls preload="none" src="' + BASE + 'sampel/' + code + '.mp3"></audio><div class="ans mt"><a class="btn" href="#' + code + '/' + (ken ? 0 : free[0]) + '">Mulai gratis</a><a class="btn ghost" href="' + buyUrl(code) + '" target="_blank" rel="noopener">Beli akses 1 bulan</a></div></div></div>';
   }
+  /** five ways to study, always in this order (Alit, 23 Dec 2026): read, exercises, interactive, workout, download */
+  function menu(code, B, full, nx, dc) {
+    var r = readAt(code), one = full ? nx : 1, lock = '#kode', pdf = B.pdf && B.pdf.f;
+    function row(i, href, t, d, act, attr) { return (href ? '<a href="' + href + '"' : '<button type="button"') + ' class="way' + (href === lock ? ' locked' : '') + '"' + (attr || '') + '><span class="num">' + i + '</span><span class="t"><b>' + t + '</b><small>' + d + '</small></span><span class="go">' + act + '</span></' + (href ? 'a' : 'button') + '>'; }
+    return '<h2 class="sec">Pilih cara belajar</h2><div class="ways">' +
+      row(1, '#' + code + '/buku', 'Baca buku online', full ? 'Isi bukunya lengkap di sini, dengan audio. Tidak perlu diunduh.' : 'Pelajaran 1 dan 2 gratis dibaca di sini, dengan audio.', r > 1 ? 'Lanjut pelajaran ' + r : 'Baca') +
+      row(2, '#' + code + '/' + one + '/latihan', 'Latihan soal', 'Soal pelajaran ' + one + ', nilainya langsung keluar.', 'Kerjakan') +
+      row(3, '#' + code + '/' + one, 'Kelas interaktif', 'Selangkah demi selangkah: cerita, kata, pola, bicara, latihan.', dc ? 'Lanjut' : 'Mulai') +
+      row(4, full ? '#' + code + '/workout' : lock, 'Workout harian', 'Ulangan 90 detik dari pelajaran yang sudah kamu kerjakan.', full ? 'Mulai' : 'Perlu kode') +
+      (full && pdf ? row(5, '', 'Unduh buku (PDF)', 'Untuk dibaca offline, tanpa internet.', '<span data-lbl>' + String(B.pdf.mb).replace('.', ',') + ' MB</span>', ' data-pdf') : full ? '' : row(5, lock, 'Unduh buku (PDF)', 'Untuk dibaca offline, tanpa internet.', 'Perlu kode')) + '</div>';
+  }
   function bookPage(code) {
     var info = bookInfo(code);
     if (!info || !info.ready) return home();
@@ -313,10 +325,10 @@
       var LG = langOf(code), nx = nextLesson(code, total), sub = ((window.SG_UNITS || {})[code] || {}).sub || '';
       app.innerHTML = '<a class="crumb" href="' + page(LG) + '">← ' + esc(LG.lang) + '</a><section class="bh lang-' + LG.k + '"><span class="flag">' + esc(LG.flag) + '</span><div class="grow"><h1>' + esc(B.title) + '</h1><p>' + esc(sub) + '</p><p class="lv">' + esc(info.level) + ' · ' + total + ' pelajaran · 6 unit</p>' +
         (full ? '<div class="bar" aria-label="Kemajuan"><i style="width:' + Math.round(dc / total * 100) + '%"></i></div><p class="lv">' + dc + ' dari ' + total + ' pelajaran selesai (nilai minimal ' + PASS + '%)</p>' : '') +
-        '<div class="ans">' + (full ? (dc >= total ? '<a class="btn" href="#sertifikat-' + code + '">Ambil sertifikat</a>' : '<a class="btn" href="#' + code + '/' + nx + '">' + (dc ? 'Lanjut' : 'Mulai') + ' pelajaran ' + nx + '</a>') + '<a class="btn outl" href="#' + code + '/workout">Workout harian</a>' + pdfBtn(B)
+        '<div class="ans">' + (full ? (dc >= total ? '<a class="btn" href="#sertifikat-' + code + '">Ambil sertifikat</a>' : '')
           : '<a class="btn" href="' + buyUrl(code) + '" target="_blank" rel="noopener">Beli akses 1 bulan</a><a class="btn outl" href="#kode">Saya punya kode</a>') + '</div></div></section>' +
         '<nav class="lvls" aria-label="Level lain">' + LG.books.map(function (b) { return '<a href="#' + b.code + '"' + (b.code === code ? ' class="on" aria-current="page"' : '') + '><b>' + esc(b.title.split(' ').pop()) + '</b><small>' + esc(b.level) + '</small></a>'; }).join('') + '</nav>' +
-        (full ? '' : previewBlock(code, B) + '<p class="msg">Pelajaran ' + B.lessons.map(function (L) { return L.n; }).join(' dan ') + ' gratis untuk semua orang. Satu kode membuka semua ' + total + ' pelajaran level ini selama 30 hari, plus PDF materinya untuk diunduh.</p>') + html;
+        (full ? '' : previewBlock(code, B) + '<p class="msg">Pelajaran ' + B.lessons.map(function (L) { return L.n; }).join(' dan ') + ' gratis untuk semua orang. Satu kode membuka semua ' + total + ' pelajaran level ini selama 30 hari, plus buku PDF untuk diunduh.</p>') + menu(code, B, full, nx, dc) + '<h2 class="sec">Daftar pelajaran</h2>' + html;
       wirePdf(B);
     }).catch(function () { app.innerHTML = '<p class="msg err">Tidak bisa memuat pelajaran. Coba muat ulang halaman.</p>'; });
   }
@@ -375,6 +387,40 @@
       steps: SG_KENALAN.steps(k, { esc: esc, icon: ICON, shuffle: shuffle, btn: playBtn, play: function (b, a) { queue = []; play(b, a); }, quiz: quiz1 }), end: { label: 'Mulai Pelajaran 1', href: '#' + code + '/1' } });
   }
 
+  function togglesHtml(code) { return '<div class="toggles">' + (isFr(code) ? '' : '<label><input type="checkbox" id="tf"' + (pref.furi ? ' checked' : '') + '> Furigana</label>') + '<label><input type="checkbox" id="tr"' + (pref.rom ? ' checked' : '') + '> Cara baca</label></div>'; }
+  function wireToggles() {
+    var f = document.getElementById('tf'), r = document.getElementById('tr');
+    if (f) f.onchange = function () { pref.furi = this.checked; lsSet('sg_pref', pref); applyPref(); };
+    if (r) r.onchange = function () { pref.rom = this.checked; lsSet('sg_pref', pref); applyPref(); };
+  }
+
+  // ---------- "Baca buku online": the whole book on the site, one lesson per page, same content as the PDF ----------
+  function readAt(code) { return lsGet('sg_read_' + code, 0); }
+  function readPage(code, n) {
+    var info = bookInfo(code); if (!info || !info.ready) return home();
+    if (!n) { location.replace('#' + code + '/buku/' + (readAt(code) || 1)); return; }
+    app.innerHTML = '<p class="small">Memuat…</p>';
+    loadBook(code).then(function (B) {
+      var O = B.outline || B.lessons, total = B.total || B.lessons.length, L = null; B.lessons.forEach(function (x) { if (x.n === n) L = x; });
+      if (!L) return lockedPage(code, n, B);
+      lsSet('sg_read_' + code, n); document.title = 'Buku ' + B.title + ', pelajaran ' + n + ' · salahgrammar';
+      var unit = 0, sel = ''; O.forEach(function (x) {
+        if (x.unit !== unit) { sel += (unit ? '</optgroup>' : '') + '<optgroup label="Unit ' + x.unit + ': ' + esc(unitName(code, x.unit)) + '">'; unit = x.unit; }
+        sel += '<option value="' + x.n + '"' + (x.n === n ? ' selected' : '') + '>' + x.n + '. ' + esc(x.title) + (B.sample && !B.lessons.some(function (l) { return l.n === x.n; }) ? ' (perlu kode)' : '') + '</option>';
+      }); sel += '</optgroup>';
+      var to = function (k) { return '#' + code + '/buku/' + k; };
+      app.innerHTML = '<div class="rd"><div class="fl-r"><a class="crumb" href="#' + code + '">← ' + esc(B.title) + '</a>' + togglesHtml(code) + '</div>' +
+        '<div class="rd-b"><label class="rd-s"><span>Daftar isi</span><select id="rs">' + sel + '</select></label><div class="rd-z" role="group" aria-label="Ukuran huruf"><button type="button" data-z="-1" aria-label="Perkecil huruf">A−</button><button type="button" data-z="1" aria-label="Perbesar huruf">A+</button></div></div>' +
+        '<header class="rd-h"><p>Unit ' + L.unit + (unitName(code, L.unit) ? ': ' + esc(unitName(code, L.unit)) : '') + '</p><h1>' + n + '. ' + esc(L.title) + '</h1></header><div id="pane"></div>' +
+        '<div class="rd-n">' + (n > 1 ? '<a class="btn ghost" href="' + to(n - 1) + '">← Sebelumnya</a>' : '<span></span>') + '<a class="btn blue" href="#' + code + '/' + n + '/latihan">Kerjakan latihan pelajaran ini</a>' + (n < total ? '<a class="btn" href="' + to(n + 1) + '">Berikutnya →</a>' : '<span></span>') + '</div></div>';
+      var pane = document.getElementById('pane'); bookTab(pane, code, L); wireToggles();
+      var hd = [].filter.call(document.querySelectorAll('header'), function (x) { return !app.contains(x) && /sticky|fixed/.test(getComputedStyle(x).position); })[0]; if (hd) app.querySelector('.rd-b').style.top = hd.offsetHeight + 'px';
+      var Z = [.9, 1, 1.12, 1.25, 1.4]; function z() { pane.style.zoom = Z[pref.z == null ? 1 : pref.z]; } z();
+      [].forEach.call(app.querySelectorAll('[data-z]'), function (b) { b.onclick = function () { pref.z = Math.max(0, Math.min(Z.length - 1, (pref.z == null ? 1 : pref.z) + (+b.dataset.z))); lsSet('sg_pref', pref); z(); }; });
+      document.getElementById('rs').onchange = function () { location.hash = to(this.value); };
+    }).catch(function () { app.innerHTML = '<p class="msg err">Tidak bisa memuat buku. Coba muat ulang halaman.</p>'; });
+  }
+
   function lessonPage(code, n, tab) {
     if (n === 0) return openerPage(code);
     if (n === 1 && code[2] === '1' && !tab && window.SG_KENALAN && SG_KENALAN.has(code.slice(0, 2)) && !lsGet('sg_ken_' + code.slice(0, 2), 0) && !prog(code)[1]) { location.replace('#' + code + '/0'); return; }
@@ -385,12 +431,7 @@
       document.title = 'Pelajaran ' + n + ': ' + L.title + ' · ' + B.title;
       var EX = { buku: ['Pelajaran ini dalam satu halaman', bookTab], kartu: ['Kartu kata', flash], listening: ['Listening dan dikte', listenTab], speaking: ['Speaking dan main peran', speakTab], workout: ['Workout 90 detik', function (p, c, l) { workout(p, c, [l], 'pelajaran ' + l.n, wkKey(c, l.n)); }] };
       if (!isFr(code)) EX.menulis = ['Menulis huruf', writeTab];
-      var tg = '<div class="toggles">' + (isFr(code) ? '' : '<label><input type="checkbox" id="tf"' + (pref.furi ? ' checked' : '') + '> Furigana</label>') + '<label><input type="checkbox" id="tr"' + (pref.rom ? ' checked' : '') + '> Cara baca</label></div>';
-      function wireTg() {
-        var f = document.getElementById('tf'), r = document.getElementById('tr');
-        if (f) f.onchange = function () { pref.furi = this.checked; lsSet('sg_pref', pref); applyPref(); };
-        if (r) r.onchange = function () { pref.rom = this.checked; lsSet('sg_pref', pref); applyPref(); };
-      }
+      var tg = togglesHtml(code), wireTg = wireToggles;
       if (EX[tab]) {
         app.innerHTML = '<div class="fl-r"><a class="crumb" href="#' + code + '/' + n + '">← Pelajaran ' + n + '</a>' + tg + '</div><div class="lhead"><h1>' + EX[tab][0] + '</h1><p class="small" style="margin:0">Pelajaran ' + n + ': ' + esc(L.title) + '</p></div><div id="pane"></div>';
         wireTg(); EX[tab][1](document.getElementById('pane'), code, L, B); return;
