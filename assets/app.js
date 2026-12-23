@@ -624,10 +624,9 @@
       var total = B.total || B.lessons.length, L = findL(B, n);
       if (!L) return lockedPage(code, n, B);
       lsSet('sg_read_' + code, n); document.title = 'Buku ' + B.title + ', pelajaran ' + n + ' · salahgrammar';
-      var to = function (k) { return '#' + code + '/buku/' + k; };
       var pane = frame(code, B, L, 0, '<div class="rd-z" role="group" aria-label="Ukuran huruf"><button type="button" data-z="-1" aria-label="Perkecil huruf">A−</button><button type="button" data-z="1" aria-label="Perbesar huruf">A+</button></div>'); bookTab(pane, code, L);
       if (n === 1 && hasKen(code)) SG_KENALAN.page(pane.querySelector('.read'), code.slice(0, 2), { esc: esc, icon: ICON, btn: playBtn, play: function (b, a) { queue = []; play(b, a); } });   // lesson 1 opens with the language itself
-      document.getElementById('nav').innerHTML = '<div class="nxt"><div><b>Sudah paham bacaannya?</b><small>Kerjakan soalnya sekarang, selagi masih ingat.</small></div><a class="btn" href="' + stepHref(code, n, 1) + '">Lanjut: latihan soal →</a></div><div class="rd-n">' + (n > 1 ? '<a class="btn ghost sm" href="' + to(n - 1) + '">← Baca pelajaran ' + (n - 1) + '</a>' : '<span></span>') + (n < total ? '<a class="btn ghost sm" href="' + to(n + 1) + '">Baca pelajaran ' + (n + 1) + ' →</a>' : '<span></span>') + '</div>';
+      document.getElementById('nav').innerHTML = '<div class="nxt"><div><b>Sudah paham bacaannya?</b><small>Kerjakan soalnya sekarang, selagi masih ingat.</small></div><a class="btn" href="' + stepHref(code, n, 1) + '">Lanjut: latihan soal →</a></div>';
       if (window.IntersectionObserver) { var io = new IntersectionObserver(function (e) { if (e[0].isIntersecting) { markRead(code, n); io.disconnect(); } }); io.observe(app.querySelector('.nxt')); } else markRead(code, n);
       var Z = [.9, 1, 1.12, 1.25, 1.4]; function z() { pane.style.zoom = Z[pref.z == null ? 1 : pref.z]; } z();
       [].forEach.call(app.querySelectorAll('[data-z]'), function (b) { b.onclick = function () { pref.z = Math.max(0, Math.min(Z.length - 1, (pref.z == null ? 1 : pref.z) + (+b.dataset.z))); lsSet('sg_pref', pref); z(); }; });
