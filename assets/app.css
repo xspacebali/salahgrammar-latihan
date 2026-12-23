@@ -385,3 +385,8 @@ html:has(.m-xb) .top { position: static; }
 .kb button { font: 500 18px var(--jp), Arial, sans-serif; flex: 1 1 0; min-width: 0; max-width: 48px; height: 42px; padding: 0; border: 0; border-radius: 7px; background: #fff; color: #0E1A5C; cursor: pointer; } .kb button:active { background: #FFD23F; }
 .kb .wide { max-width: 280px; flex: 5 1 0; font-size: 14px; } .kb .mid { max-width: 90px; flex: 2 1 0; } .kb .kbt { max-width: none; width: 100%; height: 34px; background: none; font-size: 14px; text-decoration: underline; }
 .kn-snow { animation: snow 14s linear infinite; } @keyframes snow { from { transform: translateY(0); } to { transform: translateY(400px); } }
+
+/* Arabic (23 Dec 2026): right to left, larger type */
+body.ar { --jp: 'Noto Naskh Arabic', 'Geeza Pro', 'Segoe UI', 'Space Grotesk', system-ui, sans-serif; } bdi[lang=ar], .fr[lang=ar], .jp[lang=ar] { font-family: 'Noto Naskh Arabic', 'Geeza Pro', 'Segoe UI', serif; line-height: 1.75; }
+body.ar bdi[lang=ar], body.ar .fr[lang=ar] { font-size: 1.22em; } body.ar .kl.jp { direction: rtl; } body.ar .kl.jp small { direction: ltr; text-align: center; } body.ar .kn-t span { line-height: 1.5; } body.ar .kn-t small { font-family: 'Noto Naskh Arabic', 'Geeza Pro', serif; font-size: 17px; }
+body.ar .kl.jp .kc { text-align: center; font-size: 23px; line-height: 1.7; } body.ar .kl.jp .kc small { line-height: 1.4; }

@@ -130,6 +130,84 @@
     { q: F('회의를 ___ 전화를 못 받았어요.'), o: [F('하느라고'), F('하려고'), F('하도록')], a: 0, lv: 4 },
     { q: F('많이 연습___ 실력이 늘어요.') + ' (makin ..., makin ...)', o: [F('할수록'), F('하더니'), F('하느라고')], a: 0, lv: 4 }
     ] };
+  F = function (t) { return '<bdi class="jp" lang="ar" dir="rtl">' + t + '</bdi>'; };
+  S.ar = { bcp: 'ar-SA', name: 'Bahasa Arab', flag: 'ع', levels: ['setara A1–A2', 'setara B1', 'setara B2'], ready: true,
+    keys: 'ض ص ث ق ف غ ع ه خ ح ج|ش س ي ب ل ا ت ن م ك ط|ذ ء ر و ز ظ د ة ى|أ إ آ ؤ ئ',
+    blurb: 'Fusha modern dari huruf pertama sampai berargumen. Cara baca dengan ejaan Indonesia, percakapan di Kairo, dan budaya.',
+    hint: 'Jawab dengan huruf Arab tanpa harakat, atau ketik bunyinya dengan huruf Latin (misalnya <i>syukran</i>). Harakat dan tanda baca tidak dinilai.',
+    why: ['Mulai dari awal: huruf, salam, dan kalimat pertama. Level Dasar dibuat untuk kamu.',
+      'Dasar kamu sudah ada. Level Dasar akan merapikan bagian yang belum kuat: kata kerja, bentuk lampau, dan perbandingan.',
+      'Kamu sudah menguasai dasar setara A2. Lanjutkan ke level Menengah (setara B1).',
+      'Perubahan akhir kata dan bentuk pasif sudah kamu kuasai. Level Lanjut (setara B2) cocok untuk kamu.'],
+    test: [
+    { q: 'Mana yang dibaca "ba"?', o: [F('بَ'), F('تَ'), F('نَ')], a: 0, lv: 1 },
+    { q: F('___ نَادِيَة.') + ' (Namaku Nadia.)', o: [F('اِسْمِي'), F('اِسْمُكَ'), F('عِنْدِي')], a: 0, lv: 1 },
+    { q: F('هٰذِهِ ___.'), o: [F('سَيَّارَة'), F('كِتَاب'), F('قَلَم')], a: 0, lv: 1 },
+    { q: F('___ سُؤَال.') + ' (Aku punya pertanyaan.)', o: [F('عِنْدِي'), F('أَنَا'), F('هٰذَا')], a: 0, lv: 1 },
+    { q: F('غُرْفَة ___') + ' (kamar besar)', o: [F('كَبِيرَة'), F('كَبِير'), F('كِبَار')], a: 0, lv: 1 },
+    { q: F('أَنَا ___ الْقَهْوَةَ كُلَّ يَوْم.'), o: [F('أَشْرَبُ'), F('تَشْرَبُ'), F('يَشْرَبُ')], a: 0, lv: 2 },
+    { q: F('هِيَ ___ إِلَى السُّوقِ أَمْسِ.'), o: [F('ذَهَبَتْ'), F('ذَهَبَ'), F('سَتَذْهَبُ')], a: 0, lv: 2 },
+    { q: F('___ إِلَى الْقَاهِرَةِ غَدًا.'), o: [F('سَأُسَافِرُ'), F('سَافَرْتُ'), F('لَمْ أُسَافِرْ')], a: 0, lv: 2 },
+    { q: F('اَلْقِطَارُ ___ مِنَ الْحَافِلَة.') + ' (lebih cepat)', o: [F('أَسْرَعُ'), F('سَرِيع'), F('سَرِيعَة')], a: 0, lv: 2 },
+    { q: F('اَلْكِتَابُ ___ قَرَأْتُهُ جَمِيل.'), o: [F('الَّذِي'), F('الَّتِي'), F('الَّذِينَ')], a: 0, lv: 2 },
+    { q: F('لَمْ ___ الْوَاجِبَ بَعْد.') + ' (Aku belum menulis tugasnya.)', o: [F('أَكْتُبْ'), F('أَكْتُبُ'), F('كَتَبْتُ')], a: 0, lv: 3 },
+    { q: F('أُرِيدُ أَنْ ___ الْعَرَبِيَّة.'), o: [F('أَتَعَلَّمَ'), F('أَتَعَلَّمُ'), F('تَعَلَّمْتُ')], a: 0, lv: 3 },
+    { q: F('___ الْبَابُ أَمْسِ.') + ' (Pintunya dibuka kemarin.)', o: [F('فُتِحَ'), F('فَتَحَ'), F('يُفْتَحُ')], a: 0, lv: 3 },
+    { q: F('___ دَرَسْتَ لَنَجَحْتَ.') + ' (Seandainya kamu belajar, kamu pasti lulus.)', o: [F('لَوْ'), F('إِذَا'), F('إِنْ')], a: 0, lv: 4 },
+    { q: F('حَضَرَ الْجَمِيعُ ___ كَرِيمًا.') + ' (kecuali)', o: [F('إِلَّا'), F('حَتَّى'), F('بَلْ')], a: 0, lv: 4 }
+    ] };
+  F = T('es');
+  S.es = { bcp: 'es-ES', name: 'Bahasa Spanyol', flag: 'Es', levels: ['setara A1–A2', 'setara B1', 'setara B2'], ready: false,
+    keys: 'á é í ó ú ü ñ',
+    blurb: 'Dari salam pertama sampai berdebat. Cara baca dengan ejaan Indonesia, percakapan di Valencia, dan budaya.',
+    hint: 'Huruf besar dan tanda baca (termasuk ¿ dan ¡) tidak dinilai. Untuk á atau ñ, pakai tombol di bawah kotak.',
+    why: ['Mulai dari awal: bunyi, salam, dan kalimat pertama. Level Dasar dibuat untuk kamu.',
+      'Dasar kamu sudah ada. Level Dasar akan merapikan bagian yang belum kuat: bentuk lampau, ser dan estar, dan perbandingan.',
+      'Kamu sudah menguasai dasar setara A2. Lanjutkan ke level Menengah (setara B1).',
+      'Subjuntivo dan pengandaian sudah kamu kuasai. Level Lanjut (setara B2) cocok untuk kamu.'],
+    test: [
+    { q: '"Nama saya Sari." =', o: [F('Me llamo Sari.'), F('Yo llamo Sari.'), F('Mi llamo Sari.')], a: 0, lv: 1 },
+    { q: F('La casa es ___.'), o: [F('bonita'), F('bonito'), F('bonitas')], a: 0, lv: 1 },
+    { q: F('Yo ___ español todos los días.'), o: [F('hablo'), F('habla'), F('hablar')], a: 0, lv: 1 },
+    { q: F('¿Dónde ___ el baño?'), o: [F('está'), F('es'), F('hay')], a: 0, lv: 1 },
+    { q: '"Saya suka kopi." =', o: [F('Me gusta el café.'), F('Yo gusto el café.'), F('Me gusto el café.')], a: 0, lv: 1 },
+    { q: F('Ayer ___ al cine con Ana.'), o: [F('fui'), F('voy'), F('iba a')], a: 0, lv: 2 },
+    { q: F('Mañana ___ a viajar a Madrid.'), o: [F('voy'), F('fui'), F('soy')], a: 0, lv: 2 },
+    { q: F('Pablo es más alto ___ yo.'), o: [F('que'), F('de'), F('como')], a: 0, lv: 2 },
+    { q: F('Cuando era niño, ___ en un pueblo.'), o: [F('vivía'), F('viví a'), F('he vivido')], a: 0, lv: 2 },
+    { q: F('Todavía no ___ la película.'), o: [F('he visto'), F('ha visto'), F('he veído')], a: 0, lv: 2 },
+    { q: F('Quiero que tú ___ conmigo.'), o: [F('vengas'), F('vienes'), F('venir')], a: 0, lv: 3 },
+    { q: F('El libro ya se ___ di a Marta.'), o: [F('lo'), F('le'), F('la')], a: 0, lv: 3 },
+    { q: F('Cuando ___ a casa, te llamo.') + ' (nanti)', o: [F('llegue'), F('llego'), F('llegaré')], a: 0, lv: 3 },
+    { q: F('Si ___ dinero, viajaría más.'), o: [F('tuviera'), F('tengo'), F('tendría')], a: 0, lv: 4 },
+    { q: F('Si me lo hubieras dicho, te ___ ayudado.'), o: [F('habría'), F('había'), F('haya')], a: 0, lv: 4 }
+    ] };
+  F = T('de');
+  S.de = { bcp: 'de-DE', name: 'Bahasa Jerman', flag: 'De', levels: ['setara A1–A2', 'setara B1', 'setara B2'], ready: false,
+    keys: 'ä ö ü ß',
+    blurb: 'Dari salam pertama sampai berdebat. Cara baca dengan ejaan Indonesia, percakapan di Leipzig, dan budaya.',
+    hint: 'Huruf besar dan tanda baca tidak dinilai. Untuk ä, ö, ü, ß, pakai tombol di bawah kotak, atau ketik ae, oe, ue, ss.',
+    why: ['Mulai dari awal: bunyi, salam, dan kalimat pertama. Level Dasar dibuat untuk kamu.',
+      'Dasar kamu sudah ada. Level Dasar akan merapikan bagian yang belum kuat: akusatif, bentuk lampau, dan urutan kata.',
+      'Kamu sudah menguasai dasar setara A2. Lanjutkan ke level Menengah (setara B1).',
+      'Kasus dan pengandaian sudah kamu kuasai. Level Lanjut (setara B2) cocok untuk kamu.'],
+    test: [
+    { q: '"Nama saya Sari." =', o: [F('Ich heiße Sari.'), F('Ich bin heiße Sari.'), F('Mein heiße Sari.')], a: 0, lv: 1 },
+    { q: F('Er ___ in Leipzig.'), o: [F('wohnt'), F('wohne'), F('wohnen')], a: 0, lv: 1 },
+    { q: F('Das ist ___ Haus.'), o: [F('ein'), F('eine'), F('einen')], a: 0, lv: 1 },
+    { q: F('Ich habe ___ Auto.') + ' (tidak punya)', o: [F('kein'), F('nicht'), F('nein')], a: 0, lv: 1 },
+    { q: F('Morgen ___ nach Berlin.'), o: [F('fahre ich'), F('ich fahre'), F('ich fahren')], a: 0, lv: 1 },
+    { q: F('Ich sehe ___ Mann.'), o: [F('den'), F('der'), F('dem')], a: 0, lv: 2 },
+    { q: F('Gestern ___ wir nach Dresden gefahren.'), o: [F('sind'), F('haben'), F('waren es')], a: 0, lv: 2 },
+    { q: F('Ich bleibe zu Hause, weil ich krank ___.'), o: [F('bin'), F('ist'), F('habe')], a: 0, lv: 2 },
+    { q: F('Ich helfe ___ Frau.'), o: [F('der'), F('die'), F('den')], a: 0, lv: 2 },
+    { q: F('Der Zug ist schneller ___ der Bus.'), o: [F('als'), F('wie'), F('dann')], a: 0, lv: 2 },
+    { q: F('Das ist der Mann, ___ ich gestern geholfen habe.'), o: [F('dem'), F('den'), F('der')], a: 0, lv: 3 },
+    { q: F('Wenn ich Zeit ___, würde ich mitkommen.'), o: [F('hätte'), F('habe'), F('würde')], a: 0, lv: 3 },
+    { q: F('Ich freue mich ___ das Wochenende.') + ' (yang akan datang)', o: [F('auf'), F('über das'), F('für')], a: 0, lv: 3 },
+    { q: F('Wenn du mir das gesagt hättest, ___ ich dir geholfen.'), o: [F('hätte'), F('würde'), F('wäre')], a: 0, lv: 4 },
+    { q: F('Er tut so, als ob er nichts ___.'), o: [F('wüsste'), F('weißt'), F('gewusst')], a: 0, lv: 4 }
+    ] };
   window.SG_LANGS = S;
-  window.SG_BUY = { ko1: 'https://lynk.id/salahgrammar/2qelj29j1wee', ko2: 'https://lynk.id/salahgrammar/84e2w983kqjj', ko3: 'https://lynk.id/salahgrammar/q3xw8gk340kg', zh1: 'https://lynk.id/salahgrammar/znxo7n989dy9', zh2: 'https://lynk.id/salahgrammar/5me9zmjvn79q', zh3: 'https://lynk.id/salahgrammar/pkxd3ky71lkq', nl1: 'https://lynk.id/salahgrammar/zvx0llqqgm1j', nl2: 'https://lynk.id/salahgrammar/okxjoonr83n1', nl3: 'https://lynk.id/salahgrammar/8pen6rprrj48', jp1: 'https://lynk.id/salahgrammar/r3k1mxrer5v0', jp2: 'https://lynk.id/salahgrammar/znx4m9d1ryw3', jp3: 'https://lynk.id/salahgrammar/3xedl44kljm9', fr1: 'https://lynk.id/salahgrammar/9vk5mxl69vkw', fr2: 'https://lynk.id/salahgrammar/4xe2jdd032xl', fr3: 'https://lynk.id/salahgrammar/7me8z55rk814' };   // Lynk product pages
+  window.SG_BUY = { ar1: 'https://lynk.id/salahgrammar/13e2lzdd9wew', ar2: 'https://lynk.id/salahgrammar/23e1yxvn4gn5', ar3: 'https://lynk.id/salahgrammar/p2x1qpkm4rqm', ko1: 'https://lynk.id/salahgrammar/2qelj29j1wee', ko2: 'https://lynk.id/salahgrammar/84e2w983kqjj', ko3: 'https://lynk.id/salahgrammar/q3xw8gk340kg', zh1: 'https://lynk.id/salahgrammar/znxo7n989dy9', zh2: 'https://lynk.id/salahgrammar/5me9zmjvn79q', zh3: 'https://lynk.id/salahgrammar/pkxd3ky71lkq', nl1: 'https://lynk.id/salahgrammar/zvx0llqqgm1j', nl2: 'https://lynk.id/salahgrammar/okxjoonr83n1', nl3: 'https://lynk.id/salahgrammar/8pen6rprrj48', jp1: 'https://lynk.id/salahgrammar/r3k1mxrer5v0', jp2: 'https://lynk.id/salahgrammar/znx4m9d1ryw3', jp3: 'https://lynk.id/salahgrammar/3xedl44kljm9', fr1: 'https://lynk.id/salahgrammar/9vk5mxl69vkw', fr2: 'https://lynk.id/salahgrammar/4xe2jdd032xl', fr3: 'https://lynk.id/salahgrammar/7me8z55rk814' };   // Lynk product pages
 })();
