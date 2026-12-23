@@ -79,6 +79,31 @@
     { q: F('___ домой, он сразу лёг спать.'), o: [F('Придя'), F('Приходящий'), F('Пришедший')], a: 0, lv: 4 },
     { q: F('Дом, ___ в прошлом году, уже продан.'), o: [F('построенный'), F('построивший'), F('строящий')], a: 0, lv: 4 }
     ] };
+  F = T('zh-CN');
+  S.zh = { bcp: 'zh-CN', name: 'Bahasa Mandarin', flag: '中', levels: ['setara A1–A2 (HSK 1–3)', 'setara B1 (HSK 4)', 'setara B2 (HSK 5)'], ready: true,
+    blurb: 'Nada, pinyin, dan huruf Han dari nol. Cara baca dengan ejaan Indonesia, percakapan, dan budaya.',
+    hint: 'Jawab dengan hanzi atau pinyin. Tanda nada, spasi, dan tanda baca tidak dinilai (misalnya <i>ni hao</i>).',
+    why: ['Mulai dari awal: nada, pinyin, dan salam. Level Dasar dibuat untuk kamu.',
+      'Dasar kamu sudah ada. Level Dasar akan merapikan bagian yang belum kuat: 了, 过, kata bilangan benda, dan perbandingan.',
+      'Kamu sudah menguasai dasar setara A2 (HSK 3). Lanjutkan ke level Menengah (setara B1, HSK 4).',
+      '把, 被, dan pengandaian sudah kamu kuasai. Level Lanjut (setara B2, HSK 5) cocok untuk kamu.'],
+    test: [
+    { q: '"Nama saya Sari." =', o: [F('我叫 Sari。'), F('我是叫 Sari。'), F('我的叫 Sari。')], a: 0, lv: 1 },
+    { q: 'Mana yang berarti "ibu"?', o: ['mā', 'mǎ', 'mà'], a: 0, lv: 1 },
+    { q: F('我 ___ 好。') + ' (Aku baik.)', o: [F('很'), F('是'), F('有')], a: 0, lv: 1 },
+    { q: F('我 ___ 有车。') + ' (Aku tidak punya mobil.)', o: [F('没'), F('不'), F('别')], a: 0, lv: 1 },
+    { q: F('三 ___ 书') + ' (tiga buku)', o: [F('本'), F('只'), F('杯')], a: 0, lv: 1 },
+    { q: F('他昨天 ___ 北京。'), o: [F('去了'), F('去吧'), F('要去')], a: 0, lv: 2 },
+    { q: F('你去 ___ 中国吗？') + ' (pernah)', o: [F('过'), F('着'), F('的')], a: 0, lv: 2 },
+    { q: F('今天 ___ 昨天热。'), o: [F('比'), F('跟'), F('从')], a: 0, lv: 2 },
+    { q: F('他说汉语说 ___ 很好。'), o: [F('得'), F('的'), F('地')], a: 0, lv: 2 },
+    { q: F('我 ___ 雅加达来。') + ' (dari)', o: [F('从'), F('在'), F('对')], a: 0, lv: 2 },
+    { q: F('请 ___ 门关上。'), o: [F('把'), F('被'), F('让')], a: 0, lv: 3 },
+    { q: F('我的手机 ___ 他拿走了。'), o: [F('被'), F('把'), F('给我')], a: 0, lv: 3 },
+    { q: F('如果明天下雨，我们 ___ 不去。'), o: [F('就'), F('才'), F('还')], a: 0, lv: 3 },
+    { q: F('___ 很累，他还是继续工作。'), o: [F('尽管'), F('因为'), F('既然')], a: 0, lv: 4 },
+    { q: F('这不是钱的问题， ___ 时间的问题。'), o: [F('而是'), F('但是'), F('就是')], a: 0, lv: 4 }
+    ] };
   window.SG_LANGS = S;
-  window.SG_BUY = { nl1: 'https://lynk.id/salahgrammar/zvx0llqqgm1j', nl2: 'https://lynk.id/salahgrammar/okxjoonr83n1', nl3: 'https://lynk.id/salahgrammar/8pen6rprrj48', jp1: 'https://lynk.id/salahgrammar/r3k1mxrer5v0', jp2: 'https://lynk.id/salahgrammar/znx4m9d1ryw3', jp3: 'https://lynk.id/salahgrammar/3xedl44kljm9', fr1: 'https://lynk.id/salahgrammar/9vk5mxl69vkw', fr2: 'https://lynk.id/salahgrammar/4xe2jdd032xl', fr3: 'https://lynk.id/salahgrammar/7me8z55rk814' };   // Lynk product pages
+  window.SG_BUY = { zh1: 'https://lynk.id/salahgrammar/znxo7n989dy9', zh2: 'https://lynk.id/salahgrammar/5me9zmjvn79q', zh3: 'https://lynk.id/salahgrammar/pkxd3ky71lkq', nl1: 'https://lynk.id/salahgrammar/zvx0llqqgm1j', nl2: 'https://lynk.id/salahgrammar/okxjoonr83n1', nl3: 'https://lynk.id/salahgrammar/8pen6rprrj48', jp1: 'https://lynk.id/salahgrammar/r3k1mxrer5v0', jp2: 'https://lynk.id/salahgrammar/znx4m9d1ryw3', jp3: 'https://lynk.id/salahgrammar/3xedl44kljm9', fr1: 'https://lynk.id/salahgrammar/9vk5mxl69vkw', fr2: 'https://lynk.id/salahgrammar/4xe2jdd032xl', fr3: 'https://lynk.id/salahgrammar/7me8z55rk814' };   // Lynk product pages
 })();

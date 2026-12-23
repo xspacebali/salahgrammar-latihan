@@ -4,6 +4,9 @@
   // ---------- settings ----------
   var API = 'https://script.google.com/macros/s/AKfycbxyNbUS8EIW5HF_aCIhpeW7yPj-51KRi4984FAI_4TF8sSe7sEmViCz4RBMZnzvPW0Z/exec';   // Apps Script web-app URL (server/SETUP.md step 4). Empty = only the free sample works.
   try { if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) API = localStorage.getItem('sg_api_dev') || API; } catch (e) {}
+  // Newer languages keep audio and PDF in a second repository (the first one is near GitHub's 1 GB limit).
+  var MEDIA = window.SG_BASE ? 'https://xspacebali.github.io/salahgrammar-media/' : '', IN2 = { zh: 1, ko: 1, ar: 1, es: 1, de: 1 };
+  function media(c) { return MEDIA && IN2[String(c).slice(0, 2).toLowerCase()] ? MEDIA : BASE; }
   var BASE = window.SG_BASE || '';   // where assets, audio and samples are stored; the page itself is salahgrammar.bahasalittleproject.com (blog-theme/sg_home.py)
   var PASS = 70;  // % needed to mark a lesson as done
   var RECHECK_DAYS = 7;
@@ -32,10 +35,10 @@
       ] },
     card('nl'),
     card('ru'),
+    card('zh'),
     { k: 'ar', lang: 'Bahasa Arab', flag: 'ع', blurb: 'Percakapan, bacaan, dan tata bahasa.', books: [] },
     { k: 'es', lang: 'Bahasa Spanyol', flag: 'Es', blurb: 'Untuk jalan-jalan, kuliah, dan kerja.', books: [] },
     { k: 'ko', lang: 'Bahasa Korea', flag: '한', blurb: 'Untuk kerja dan kuliah di Korea.', books: [] },
-    { k: 'zh', lang: 'Bahasa Mandarin', flag: '中', blurb: 'Nada, huruf Han, dan percakapan.', books: [] },
     { k: 'de', lang: 'Bahasa Jerman', flag: 'De', blurb: 'Untuk Ausbildung, kuliah, dan kerja.', books: [] }
   ];
   function bookInfo(code) {
@@ -100,7 +103,7 @@
     if (playing) playing.classList.remove('on');
     playing = btn || null;
     if (btn) btn.classList.add('on');
-    player.src = BASE + 'audio/' + book + '/' + a + '.mp3';
+    player.src = media(book) + 'audio/' + book + '/' + a + '.mp3';
     player.onended = function () { if (btn) btn.classList.remove('on'); playing = null; if (done) done(); };
     var fin = player.onended; player.onerror = function () { speak(book, a, fin); };
     var p = player.play(); if (p && p.catch) p.catch(function () { if (!player.error && btn) btn.classList.remove('on'); });
@@ -166,7 +169,7 @@
   function route() {
     player.pause(); queue = []; if (window.SG_MANDIRI) SG_MANDIRI.stop();
     var h = decodeURIComponent(location.hash.replace(/^#/, ''));
-    document.body.classList.toggle('fr', isFr(h.replace(/^(tes-|sertifikat-)/, '')));
+    document.body.classList.toggle('fr', isFr(h.replace(/^(tes-|sertifikat-)/, ''))); document.body.classList.toggle('zh', /^(tes-|sertifikat-)?zh/.test(h));
     var lk = (h.replace(/^(tes-|sertifikat-)/, '').match(/^([a-z]{2})(\d|$)/) || [])[1];
     document.body.className = document.body.className.replace(/\s*\bpl-\w+/g, '') + (lk ? ' pl-' + lk : '');
     var m;
@@ -245,7 +248,7 @@
       var label = btn.innerHTML;
       btn.onclick = function () {
         btn.disabled = true; btn.textContent = 'Menyiapkan PDF…';
-        fetch(BASE + 'pdf/' + B.pdf.f).then(function (r) { if (!r.ok) throw new Error('pdf'); return r.arrayBuffer(); })
+        fetch(media(B.code) + 'pdf/' + B.pdf.f).then(function (r) { if (!r.ok) throw new Error('pdf'); return r.arrayBuffer(); })
           .then(function (buf) { return crypto.subtle.importKey('raw', b64(B.pdf.k), 'AES-GCM', false, ['decrypt']).then(function (k) { return crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(B.pdf.iv) }, k, buf); }); })
           .then(function (pdf) {
             var a = document.createElement('a'), u = URL.createObjectURL(new Blob([pdf], { type: 'application/pdf' }));
@@ -575,6 +578,7 @@
   var rec = null, SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   function lcs(a, b) { var p = []; for (var i = 0; i <= a.length; i++) { var c = [0]; for (var j = 1; j <= b.length; j++) c[j] = i && a[i - 1] === b[j - 1] ? p[j - 1] + 1 : Math.max(i ? p[j] : 0, c[j - 1]); p = c; } return p[b.length] || 0; }
   function sayScore(code, said, x) {
+    if (isHan(x.plain)) { var h = hanKey(said), g = hanKey(x.plain); return Math.round(lcs(h, g) / Math.max(g.length, 1) * 100); }
     if (isFr(code)) { var a = frKey(said, 1).split(' '), b = frKey(x.plain, 1).split(' '); return Math.round(lcs(a, b) / Math.max(b.length, 1) * 100); }
     var s = Kana.plain(said), t = [Kana.plain(x.plain), Kana.plain(x.kana || x.plain)];
     return Math.max.apply(null, t.map(function (y) { return Math.round(lcs(s, y) / Math.max(y.length, 1) * 100); }));
@@ -783,8 +787,18 @@
     return frKey(x).replace(/[\u0400-\u04ff]/g, function (c) { return CYR[c] === undefined ? c : CYR[c]; })
       .replace(/shch|sch|syy/g, 'sh').replace(/sy/g, 'sh').replace(/ch/g, 'c').replace(/kh|x/g, 'h').replace(/eu/g, 'y').replace(/w/g, 'v').replace(/j/g, 'y').replace(/ye/g, 'e').replace(/y/g, 'i').replace(/i+/g, 'i').replace(/ /g, '');
   }
-  function frMatch(input, list) {   // 2 = exact, 1 = only the accents differ, 0 = wrong
+  // Mandarin: characters (他/她/它 sound the same, so all three count) or pinyin, with or without tone marks and spaces.
+  function isHan(x) { return /[\u4e00-\u9fff]/.test(x); }
+  function hanKey(x) { return frKey(x).replace(/ /g, '').replace(/[\u5979\u5b83]/g, '\u4ed6'); }
+  function pyKey(x) { return frKey(String(x || '').replace(/u:/gi, 'v'), 1).replace(/[ \d]/g, '').replace(/v/g, 'u'); }
+  function hanMatch(input, list, pin) {
+    if (!frKey(input)) return 0;
+    if (isHan(input)) return list.some(function (a) { return a && hanKey(a) === hanKey(input); }) ? 2 : 0;
+    return (pin || []).some(function (p) { return p && pyKey(p) === pyKey(input); }) ? 1 : 0;
+  }
+  function frMatch(input, list, pin) {   // 2 = exact, 1 = only the accents differ, 0 = wrong
     var best = 0;
+    if (list.some(function (a) { return a && isHan(a); })) return hanMatch(input, list, pin);
     list.forEach(function (a) {
       if (!a || !frKey(input)) return;
       if (frKey(a) === frKey(input)) best = 2; else if (frKey(a, 1) === frKey(input, 1)) best = Math.max(best, 1);
@@ -851,7 +865,7 @@
     function mark(q, ok, correctHtml, note) {
       if (q.dataset.done) return; q.dataset.done = 1; answered++; if (ok) right++;
       var fb = q.querySelector('.fb'); fb.className = 'fb ' + (ok ? 'ok' : 'no');
-      fb.innerHTML = ok ? 'Benar!' + (note ? (isCyr(correctHtml) ? ' Tulisannya: ' : ' Perhatikan aksennya: ') + '<span class="jp">' + correctHtml + '</span>' : '') : 'Belum tepat. Jawaban: <span class="jp">' + correctHtml + '</span>';
+      fb.innerHTML = ok ? 'Benar!' + (note ? (isCyr(correctHtml) || isHan(correctHtml) ? ' Tulisannya: ' : ' Perhatikan aksennya: ') + '<span class="jp">' + correctHtml + '</span>' : '') : 'Belum tepat. Jawaban: <span class="jp">' + correctHtml + '</span>';
       var pct = Math.round(right / total * 100);
       sc.innerHTML = '<b>' + Math.round(right / Math.max(answered, 1) * 100) + '%</b><span>' + right + ' benar dari ' + answered + ' soal dijawab (' + total + ' soal).' + (answered === total ? (pct >= PASS ? ' Lulus! Nilai disimpan.' : ' Belum lulus (' + PASS + '%). Coba lagi.') + ' <button class="btn sm" id="again">Ulangi latihan</button>' : '') + '</span>';
       if (answered === total) { saveScore(code, L.n, pct); var ag = document.getElementById('again'); if (ag) ag.onclick = function () { exTab(pane, code, L); }; }
@@ -893,7 +907,7 @@
           var f = q.querySelector('form'), inp = q.querySelector('input');
           f.onsubmit = function (ev) {
             ev.preventDefault(); if (q.dataset.done || !inp.value.trim()) return;
-            var fm = isFr(code) ? frMatch(inp.value, arr(it.ans)) : 0;
+            var fm = isFr(code) ? frMatch(inp.value, arr(it.ans), arr(it.r)) : 0;
             var ok = isFr(code) ? fm > 0 : anyMatch(inp.value, [arr(it.ans), arr(it.kana), arr(it.r)]);
             inp.classList.add(ok ? 'ok' : 'no'); inp.readOnly = true;
             var show = arr(it.ans)[0]; var rom = arr(it.r)[0];
@@ -906,17 +920,17 @@
   function dictTab(pane, code, L) {
     kbd(pane, code);
     var items = (L.examples || []).filter(function (x) { return x.a; });
-    var dlg = (L.dialogue || []).filter(function (d) { return d.a && d.plain && d.plain.length <= (isFr(code) ? 45 : 22); });
+    var dlg = (L.dialogue || []).filter(function (d) { return d.a && d.plain && d.plain.length <= (isFr(code) && !/^zh/.test(code) ? 45 : 22); });
     items = items.concat(dlg).slice(0, 8);
     var right = 0, done = 0;
-    pane.innerHTML = '<p class="small">Dengarkan kalimatnya, lalu ketik apa yang kamu dengar' + (isFr(code) ? '. Huruf besar dan tanda baca tidak dinilai.' : ' dengan hiragana atau romaji. Kanji tidak wajib.') + '</p>' + items.map(function (x, i) {
+    pane.innerHTML = '<p class="small">Dengarkan kalimatnya, lalu ketik apa yang kamu dengar' + (isFr(code) ? (/^zh/.test(code) ? '. Boleh hanzi, boleh pinyin tanpa nada.' : '. Huruf besar dan tanda baca tidak dinilai.') : ' dengan hiragana atau romaji. Kanji tidak wajib.') + '</p>' + items.map(function (x, i) {
       return '<div class="ex"><div class="q" style="border:0"><div class="stem" style="display:flex;gap:10px;align-items:center">' + (i + 1) + '. ' + playBtn(code, x.a, 'Putar kalimat') + ' <span class="small">' + esc(x.id) + '</span></div><form class="ans"><input autocomplete="off" autocapitalize="off" spellcheck="false" lang="' + (isFr(code) ? code.slice(0, 2) : 'ja') + '" placeholder="Ketik yang kamu dengar…"><button class="btn sm">Periksa</button></form><div class="fb"></div></div></div>';
     }).join('') + '<div class="score" id="ds"><b>0/' + items.length + '</b><span>kalimat benar</span></div>';
     [].forEach.call(pane.querySelectorAll('.ex'), function (box, i) {
       var x = items[i], f = box.querySelector('form'), inp = box.querySelector('input'), fb = box.querySelector('.fb');
       f.onsubmit = function (ev) {
         ev.preventDefault(); if (inp.readOnly || !inp.value.trim()) return;
-        var ok = isFr(code) ? frMatch(inp.value, [x.plain]) > 0 : anyMatch(inp.value, [[x.r], [x.kana], [x.plain]]);
+        var ok = isFr(code) ? frMatch(inp.value, [x.plain], [x.r]) > 0 : anyMatch(inp.value, [[x.r], [x.kana], [x.plain]]);
         inp.readOnly = true; inp.classList.add(ok ? 'ok' : 'no'); done++; if (ok) right++;
         fb.className = 'fb ' + (ok ? 'ok' : 'no');
         fb.innerHTML = (ok ? 'Benar! ' : 'Hampir. ') + '<span class="jp">' + x.jp + '</span> <span class="rom">(' + esc(x.r) + ')</span>';
