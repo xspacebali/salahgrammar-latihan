@@ -36,7 +36,7 @@
     host.innerHTML = cache[l].map(function (x, i) {
       var id = l + '-' + (i + 1), v = IX[l - 1].v[i];
       return '<article class="gles' + (lulus(id) ? ' ok' : '') + '" id="gratis-' + id + '"><header><span class="gno">Pelajaran ' + (i + 1) + '</span><h3>' + esc(x.t) + '</h3><small>' + mm(v[1]) + '</small><span class="gok">Lulus</span></header>' +
-        '<div class="gyt"><iframe loading="lazy" src="https://www.youtube.com/embed/' + v[0] + '?rel=0&amp;playsinline=1&amp;hl=id" title="Video Level ' + l + ' Pelajaran ' + (i + 1) + ': ' + esc(x.t) + '" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>' +
+        '<div class="gyt" style="background:#0E1A5C url(https://i.ytimg.com/vi/' + v[0] + '/mqdefault.jpg) center/cover"><iframe loading="lazy" src="https://www.youtube.com/embed/' + v[0] + '?rel=0&amp;playsinline=1&amp;hl=id" title="Video Level ' + l + ' Pelajaran ' + (i + 1) + ': ' + esc(x.t) + '" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>' +
         '<p class="gsum">' + rich(x.s) + '</p>' +
         '<details class="gex"><summary>Penjelasan materi</summary><div><ul>' + x.p.map(function (p) { return '<li>' + rich(p) + '</li>'; }).join('') + '</ul>' +
         (x.e.length ? '<table><tbody>' + x.e.map(function (e) { return '<tr><td lang="en">' + rich(e[0]) + '</td><td>' + rich(e[1]) + '</td></tr>'; }).join('') + '</tbody></table>' : '') + '</div></details>' +
