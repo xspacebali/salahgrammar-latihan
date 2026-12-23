@@ -60,7 +60,7 @@
   applyPref();
 
   var mem = {};   // book code -> content
-  var CONTENT_V = 5;   // raise when the book content changes: buyers' browsers then download it again
+  var CONTENT_V = 6;   // raise when the book content changes: buyers' browsers then download it again
   function access(code) {
     var a = lsGet('sg_acc_' + code, null), m = a ? null : master();
     return a || (m ? { code: m.code, master: 1, checked: (m.seen || {})[code], v: (m.ver || {})[code] } : null);
