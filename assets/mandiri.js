@@ -8,8 +8,10 @@
   function $(s, r) { return (r || app).querySelector(s); }
   function $$(s, r) { return [].slice.call((r || app).querySelectorAll(s)); }
   function mmss(s) { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }
-  function words(s) { return (String(s || '').trim().match(/\S+/g) || []).length; }
-  function norm(s) { return String(s == null ? '' : s).toLowerCase().replace(/[’‘]/g, "'").replace(/[^a-z0-9%$£€'./-]+/g, ' ').replace(/[.]+(?=\s|$)/g, '').replace(/^(the|a|an) /, '').replace(/\s+/g, ' ').trim(); }
+  var LG = '', BCP = { fr: 'fr-FR', nl: 'nl-NL', ru: 'ru-RU', es: 'es-ES', de: 'de-DE', ar: 'ar-SA', ko: 'ko-KR', zh: 'zh-CN', ja: 'ja-JP' };   // language of the exam; '' = English programs
+  function words(s) { if (LG === 'ko') return String(s || '').trim().replace(/\s+/g, ' ').length; return /^(zh|ja|ko)$/.test(LG) ? String(s || '').replace(/\s/g, '').length : (String(s || '').trim().match(/\S+/g) || []).length; }
+  function unitW() { return LG === 'ko' ? 'karakter dengan spasi' : /^(zh|ja|ko)$/.test(LG) ? 'karakter' : 'kata'; }
+  function norm(s) { if (LG) return String(s == null ? '' : s).toLowerCase().normalize('NFC').replace(/[’‘]/g, "'").replace(/[\s.,!?;:。、！？«»"]+/g, ' ').trim(); return String(s == null ? '' : s).toLowerCase().replace(/[’‘]/g, "'").replace(/[^a-z0-9%$£€'./-]+/g, ' ').replace(/[.]+(?=\s|$)/g, '').replace(/^(the|a|an) /, '').replace(/\s+/g, ' ').trim(); }
   function plain(h) { var t = document.createElement('template'); t.innerHTML = h || ''; return t.content.textContent; }
   function later(f, ms) { var t = setTimeout(f, ms); timers.push(t); return t; }
   function every(f, ms) { var t = setInterval(f, ms); timers.push(t); return t; }
@@ -20,6 +22,7 @@
 
   // ---------- sound: recorded clip first, device voice when there is none ----------
   function voice(g) {
+    if (LG) { var a = speechSynthesis.getVoices().filter(function (x) { return x.lang.slice(0, 2).toLowerCase() === LG; }); return a.length > 1 && g === 'm' ? a[1] : a[0]; }
     var v = speechSynthesis.getVoices().filter(function (x) { return /^en/i.test(x.lang); });
     var f = /female|samantha|karen|serena|zira|susan|hazel|sonia|jenny|aria|libby|moira|tessa/i, m = /\bmale|daniel|david|george|ryan|guy|alex|fred|oliver|arthur|thomas/i;
     return v.filter(function (x) { return (g === 'm' ? m : f).test(x.name); })[0] || v.filter(function (x) { return /US|GB/.test(x.lang); })[0] || v[0];
@@ -29,7 +32,7 @@
     speechSynthesis.cancel(); var i = 0;
     (function next() {
       if (i >= lines.length) { done && done(); return; }
-      var l = lines[i++], u = new SpeechSynthesisUtterance(l[1]); u.lang = 'en-US'; var v = voice(l[0]); if (v) { u.voice = v; u.lang = v.lang; }
+      var l = lines[i++], u = new SpeechSynthesisUtterance(l[1]); u.lang = BCP[LG] || 'en-US'; var v = voice(l[0]); if (v) { u.voice = v; u.lang = v.lang; }
       u.rate = rate || .95; if (l[0] === 'm') u.pitch = .9; u.onend = next; u.onerror = function () { next(); }; speechSynthesis.speak(u);
     })();
   }
@@ -39,7 +42,7 @@
     if (!au) { done && done(); return; }
     var once = false, fin = function () { if (once) return; once = true; done && done(); };
     if (!au.f) return sayAll(au.s, rate, fin);
-    snd.src = H.base + 'audio/mandiri/' + au.f + '.mp3'; snd.playbackRate = rate || 1; snd.onended = fin;
+    snd.src = H.base + (LG ? 'audio/ujian/' : 'audio/mandiri/') + au.f + '.mp3'; snd.playbackRate = rate || 1; snd.onended = fin;
     snd.onerror = function () { snd.onerror = null; sayAll(au.s, rate, fin); };
     var p = snd.play(); if (p && p.catch) p.catch(function (e) { if (e && e.name === 'NotAllowedError') fin(); });
   }
@@ -56,7 +59,7 @@
     function run() {
       t0 = Date.now(); onTick(0); tick = setInterval(function () { var s = (Date.now() - t0) / 1000; onTick(s); if (s >= maxSecs) end(); }, 200); timers.push(tick);
       if (SR && !/Android/i.test(navigator.userAgent)) try {
-        sr = new SR(); sr.lang = 'en-US'; sr.continuous = true; sr.interimResults = false;
+        sr = new SR(); sr.lang = BCP[LG] || 'en-US'; sr.continuous = true; sr.interimResults = false;
         sr.onresult = function (e) { for (var i = e.resultIndex; i < e.results.length; i++) if (e.results[i].isFinal) text += ' ' + e.results[i][0].transcript; }; sr.onerror = function () {}; sr.start();
       } catch (e) {}
     }
@@ -74,7 +77,7 @@
     speaking: 'Speaking paling baik dilatih dengan lawan bicara. Di kelas privat, kamu berlatih langsung dan dikoreksi saat itu juga.',
     any: ['Hasil terbaik datang dari dua hal: latihan mandiri setiap hari, dan koreksi langsung di kelas privat.', 'Ada bagian yang belum jelas? Bawa ke kelas privat, lalu bahas satu per satu dengan tutor.', 'Belajar mandiri membangun kebiasaan. Kelas privat membuat hasilnya lebih baik, karena materinya disesuaikan dengan targetmu.', 'Punya tenggat tes atau interview? Kelas privat membantu kamu fokus ke bagian yang paling lemah.']
   };
-  function pv(kind, i) { var t = NOTE[kind]; if (typeof t !== 'string') t = NOTE.any[(i || 0) % 4]; return '<aside class="m-pv"><div><b>Kelas privat</b><p>' + t + '</p></div><a href="#privat">Daftar kelas privat di sini</a></aside>'; }
+  function pv(kind, i) { if (LG) return ''; var t = NOTE[kind]; if (typeof t !== 'string') t = NOTE.any[(i || 0) % 4]; return '<aside class="m-pv"><div><b>Kelas privat</b><p>' + t + '</p></div><a href="#privat">Daftar kelas privat di sini</a></aside>'; }
 
   // ---------- program home ----------
   function flat() { var a = []; B.modules.forEach(function (M, mi) { M.lessons.forEach(function (L, li) { a.push({ L: L, m: mi, l: li }); }); }); return a; }
@@ -102,13 +105,14 @@
   }
   function simCards() {
     var R = get('sg_ms_' + code, {});
-    return '<h2 class="sec first" id="m-sim">Simulator</h2><div class="m-sims">' + B.sims.map(function (S, i) {
+    return '<h2 class="sec first" id="m-sim">' + (LG ? 'Simulasi ujian' : 'Simulator') + '</h2><div class="m-sims">' + B.sims.map(function (S, i) {
       var r = R[S.id], iv = S.kind === 'iv';
       return '<a class="m-sim ' + (iv ? 'iv' : 'ex') + '" href="#' + code + '/s/' + i + '"><span class="tag">' + (iv ? 'Simulasi interview' : 'Simulasi ujian') + '</span><b>' + esc(S.t) + '</b><p>' + esc(S.sub) + '</p><small>' + (iv ? (S.n || S.qs.length) + ' pertanyaan, dijawab dengan suara' : 'Sekitar ' + mins(S) + ' menit') + (r ? ' · terakhir: ' + esc(r) : '') + '</small></a>';
     }).join('') + '</div>';
   }
   function mins(S) { return S.mins || S.sections.reduce(function (a, s) { return a + (s.mins || 0); }, 0); }
-  function simList() { app.innerHTML = '<a class="crumb" href="#' + code + '">← ' + esc(B.title) + '</a>' + simCards() + pv('speaking'); }
+  function crumb() { return LG && B.sims.length === 1 ? '<a class="crumb" href="#' + code + '">← ' + esc(B.title) + '</a>' : '<a class="crumb" href="#' + code + '/sim">← ' + (LG ? 'Simulasi ujian' : 'Simulator') + '</a>'; }
+  function simList() { LG = (B.sims[0] || {}).lang || ''; if (LG && B.sims.length === 1) return sim(0); app.innerHTML = '<a class="crumb" href="#' + code + '">← ' + esc(B.title) + '</a>' + simCards() + pv('speaking'); }
 
   // ---------- lesson ----------
   var SPK = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9v6h4l5 4V5L9 9z"/><path d="M17.5 8.5a5 5 0 0 1 0 7"/></svg>';
@@ -168,7 +172,7 @@
     if (q.k === 'dt') h += '<textarea class="m-ta" rows="2" placeholder="Ketik yang kamu dengar" autocapitalize="off" spellcheck="false"></textarea>';
     if (q.k === 'yn') h += '<div class="m-yn"><b>' + esc(q.w) + '</b><button class="btn sm ghost" data-y="1">Ya, ini kata bahasa Inggris</button><button class="btn sm ghost" data-y="0">Bukan</button></div>';
     if (q.k === 'hi') h += '<p class="m-hi">' + q.t.split(/\s+/).map(function (x) { var m = x.match(/^\[(.+?)\|(.+?)\](.*)$/); return '<button data-w="' + (m ? 1 : 0) + '">' + esc(m ? m[1] + m[3] : x) + '</button>'; }).join(' ') + '</p>';
-    if (q.k === 'wr') h += '<div class="m-pr">' + q.q + '</div><textarea class="m-ta" rows="' + (q.min > 100 ? 14 : 7) + '" placeholder="Tulis jawabanmu di sini" aria-label="Jawaban tulisan"></textarea><p class="m-wc"><b>0</b> kata' + (q.min ? ' · target ' + (q.max ? q.min + '–' + q.max : 'minimal ' + q.min) : '') + (q.mins ? ' · saran waktu ' + q.mins + ' menit' : '') + '</p>';
+    if (q.k === 'wr') h += '<div class="m-pr">' + q.q + '</div><textarea class="m-ta" rows="' + (q.min > 100 ? 14 : 7) + '" placeholder="Tulis jawabanmu di sini" aria-label="Jawaban tulisan"></textarea><p class="m-wc"><b>0</b> ' + unitW() + (q.min ? ' · target ' + (q.max ? q.min + '–' + q.max : 'minimal ' + q.min) : '') + (q.mins ? ' · saran waktu ' + q.mins + ' menit' : '') + '</p>';
     if (q.k === 'sp') h += '<div class="m-pr">' + (q.q || '') + '</div><div class="m-mic"><span class="st">' + (q.prep ? 'Persiapan ' + q.prep + ' detik, lalu bicara ' : 'Bicara ') + 'sampai ' + q.secs + ' detik.</span><button class="btn blue" data-mic>Mulai</button></div><div class="m-play"></div>';
     if (q.k === 'in') h += '<div class="m-pr">' + q.q + '</div>';
     if (learn && ['f', 'cw', 'dd', 'bk', 'od', 'dt', 'hi', 'wr'].indexOf(q.k) >= 0) h += '<button class="btn sm blue m-ck" data-ck>' + (q.k === 'wr' ? 'Lihat contoh jawaban' : 'Periksa') + '</button>';
@@ -176,8 +180,8 @@
   }
   function bank(q) { var w = []; q.t.replace(/\[([^\]]+)\]/g, function (m, x) { w.push(x); }); return w.concat(q.x || []).sort(); }
   function auBtn(q, id, learn) { return '<div class="m-au"><button class="btn sm" data-au>' + SPK + ' ' + (learn ? 'Putar audio' : q.pl > 1 ? 'Putar audio (maks. ' + q.pl + '×)' : 'Putar audio') + '</button><span></span></div>'; }
-  function wireAu(q, root, learn, after) {
-    var b = $('[data-au]', root); if (!b) return; var left = learn ? 999 : q.pl || 1;
+  function wireAu(q, root, learn, after, used) {
+    var b = $('[data-au]', root); if (!b) return; var left = learn ? 999 : (q.pl || 1) - (used || 0);
     b.onclick = function () { if (left < 1) return; left--; b.disabled = true; b.nextElementSibling.textContent = 'Sedang diputar…'; playAu(q.au, function () { if (left > 0) b.disabled = false; b.nextElementSibling.textContent = left > 0 ? '' : 'Audio sudah diputar.'; after && after(); }); };
   }
   function wire(q, id, st, learn, changed, noAu) {
@@ -258,12 +262,12 @@
 
   // ---------- exam simulator ----------
   function sim(i) {
-    var S = B.sims[i]; if (!S) return simList(); document.title = S.t + ' · ' + B.title;
+    var S = B.sims[i]; if (!S) return simList(); LG = S.lang || ''; document.title = S.t + ' · ' + B.title;
     if (S.kind === 'iv') return interviewStart(S, i);
     var K = 'sg_mr_' + code + '_' + S.id, sv = get(K, null);
-    app.innerHTML = '<a class="crumb" href="#' + code + '/sim">← Simulator</a><h1 class="m-h1">' + esc(S.t) + '</h1><p class="m-lead">' + esc(S.sub) + '</p>' + (S.note ? '<div class="m-tip">' + S.note + '</div>' : '') +
+    app.innerHTML = crumb() + '<h1 class="m-h1">' + esc(S.t) + '</h1><p class="m-lead">' + esc(S.sub) + '</p>' + (S.note ? '<div class="m-tip">' + S.note + '</div>' : '') +
       '<div class="m-scr"><table class="m-tb"><tr><th>Bagian</th><th>Soal</th><th>Waktu</th></tr>' + S.sections.map(function (s) { return '<tr><td>' + esc(s.t) + '</td><td>' + count(s) + '</td><td>' + (s.mins ? s.mins + ' menit' : 'per soal') + '</td></tr>'; }).join('') + '</table></div>' +
-      '<div class="ans m-go">' + (sv ? '<button class="btn" data-go="r">Lanjutkan simulasi</button>' : '') + '<button class="btn' + (sv ? ' ghost' : '') + '" data-go="x">Mulai simulasi penuh</button><button class="btn ghost" data-go="l">Mode latihan</button></div><p class="small">Simulasi penuh: ada batas waktu, audio diputar sekali, pembahasan di akhir. Mode latihan: tanpa batas waktu, dan pembahasan langsung muncul.</p>' +
+      '<div class="ans m-go">' + (sv ? '<button class="btn" data-go="r">Lanjutkan simulasi</button>' : '') + '<button class="btn' + (sv ? ' ghost' : '') + '" data-go="x">Mulai simulasi penuh</button><button class="btn ghost" data-go="l">Mode latihan</button></div><p class="small">Simulasi penuh: ada batas waktu, ' + (LG ? 'jumlah putar audio seperti di ujian asli' : 'audio diputar sekali') + ', pembahasan di akhir. Mode latihan: tanpa batas waktu, dan pembahasan langsung muncul.</p>' +
       '<details class="m-sec"><summary>Kerjakan satu bagian saja</summary><div class="ans">' + S.sections.map(function (s, j) { return '<button class="btn sm ghost" data-one="' + j + '">' + esc(s.t) + '</button>'; }).join('') + '</div></details><p class="small">Siapkan headset. Untuk bagian speaking, izinkan browser memakai mikrofon. Rekaman hanya ada di perangkatmu dan tidak dikirim ke mana pun.</p>';
     $$('[data-go]').forEach(function (b) { b.onclick = function () { var m = b.dataset.go; if (m !== 'r') set(K, null); run(S, i, m === 'r' ? sv : { m: m, s: 0, g: 0, a: {}, secs: S.sections.map(function (x, j) { return j; }) }, K); }; });
     $$('[data-one]').forEach(function (b) { b.onclick = function () { set(K, null); run(S, i, { m: 'x', s: 0, g: 0, a: {}, secs: [+b.dataset.one] }, K); }; });
@@ -292,11 +296,12 @@
         '<nav class="m-nav">' + (st.g && !s.lin ? '<button class="btn ghost" id="mpv">Sebelumnya</button>' : '<span></span>') + '<span class="small">' + (st.g + 1) + ' / ' + s.groups.length + '</span><button class="btn" id="mnx">' + (last ? (st.s < st.secs.length - 1 ? 'Bagian berikutnya' : 'Selesai dan lihat hasil') : 'Berikutnya') + '</button></nav>' + (!s.lin && s.groups.length > 1 ? '<div class="m-dots">' + s.groups.map(function (x, j) { return '<button data-j="' + j + '" class="' + (j === st.g ? 'on' : answered(x, j) ? 'ok' : '') + '">' + (j + 1) + '</button>'; }).join('') + '</div>' : '');
       function answered(x, j) { return x.items.every(function (q, i) { var a = st.a[st.secs[st.s] + '_' + j + '_' + i]; return q.k === 'in' || a && a.v != null && (a.v.length == null || a.v.length); }); }
       g.items.forEach(function (q, i) { if (learn && st.a[sid + i]) delete st.a[sid + i]; if (q.k !== 'in') wire(q, sid + i, st.a, learn, save); });
-      if (g.au) { st.pl = st.pl || {}; var gh = $('.m-gh'); if (!learn && st.pl[sid]) { $('[data-au]', gh).disabled = true; $('.m-au span', gh).textContent = 'Audio sudah diputar.'; } else { wireAu(g, gh, learn); $('[data-au]', gh).addEventListener('click', function () { st.pl[sid] = 1; save(); }); } }
+      if (g.au) { st.pl = st.pl || {}; var gh = $('.m-gh'); if (!learn && st.pl[sid] >= (g.pl || 1)) { $('[data-au]', gh).disabled = true; $('.m-au span', gh).textContent = 'Audio sudah diputar.'; } else { wireAu(g, gh, learn, null, +st.pl[sid] || 0); $('[data-au]', gh).addEventListener('click', function () { st.pl[sid] = (+st.pl[sid] || 0) + 1; save(); }); } }
       $('#mnx').onclick = function () { if (last) finSec(); else { st.g++; save(); paint(); } };
       if ($('#mpv')) $('#mpv').onclick = function () { st.g--; save(); paint(); };
       $$('.m-dots button').forEach(function (b) { b.onclick = function () { st.g = +b.dataset.j; save(); paint(); }; });
       var end = $('#mend'); end.onclick = function () { if (end.dataset.s) return finSec(); end.dataset.s = 1; end.textContent = 'Yakin? Tekan lagi'; later(function () { end.dataset.s = ''; end.textContent = 'Akhiri'; }, 4000); };
+      if (LG) $$('.m-pass,.m-q>div,.m-op span,.m-od,.m-ta').forEach(function (x) { x.lang = LG; if (LG === 'ar') x.dir = 'auto'; });
       clock(); window.scrollTo(0, 0);
       if (g.secs && !learn) { var t = g.secs, bx = $('.m-xb'); bx.insertAdjacentHTML('beforeend', '<i class="m-tk" style="animation-duration:' + t + 's"></i>'); var here = st.g; later(function () { if (live === st && st.g === here && s === sec()) $('#mnx').click(); }, t * 1000); }
     }
@@ -304,30 +309,45 @@
   }
   function band(tab, raw) { for (var i = 0; i < tab.length; i++) if (raw >= tab[i][0]) return tab[i][1]; return tab[tab.length - 1][1]; }
   function result(S, st) {
-    stop(); var tot = 0, max = 0, sum = [], h = '', bands = [];
+    stop(); var tot = 0, max = 0, sum = [], h = '', bands = [], pts = [];
     st.secs.forEach(function (k) {
       var s = S.sections[k], got = 0, m = 0, self = 0;
       s.groups.forEach(function (g, j) { g.items.forEach(function (q, i) { var a = st.a[k + '_' + j + '_' + i] || {}; if (q.k === 'in') return; if (q.k === 'wr' || q.k === 'sp') { self++; if (!(q.k === 'sp' && q.say && a.v && a.v.text)) return; } var c = score(q, a); if (c) { got += c[0]; m += c[1]; } }); });
-      got = Math.round(got * 10) / 10; var b = s.scale ? band(s.scale, got) : null; if (b != null) bands.push(b); tot += got; max += m;
-      sum.push('<tr><td>' + esc(s.t) + '</td><td>' + (m ? '<b>' + got + '</b> / ' + m : 'dinilai sendiri') + '</td><td>' + (b != null ? '<b>' + b + '</b>' : m ? Math.round(got / m * 100) + '%' : '') + '</td></tr>');
+      got = Math.round(got * 10) / 10; if (s.max) pts.push({ k: k, t: s.t, max: s.max, min: s.min != null ? s.min : (S.pass || {}).min || 0, got: got, m: m, self: self, at: m ? got / m * s.max * (self ? .5 : 1) : 0 }); var b = s.scale ? band(s.scale, got) : null; if (b != null) bands.push(b); tot += got; max += m;
+      sum.push('<tr><td>' + esc(s.t) + '</td><td>' + (m ? '<b>' + got + '</b> / ' + m : 'dinilai sendiri') + '</td><td' + (s.max ? ' data-pt="' + k + '"' : '') + '>' + (s.max ? '' : b != null ? '<b>' + b + '</b>' : m ? Math.round(got / m * 100) + '%' : '') + '</td></tr>');
     });
     var pct = max ? Math.round(tot / max * 100) : null, over = '';
     if (S.total === 'itp' && bands.length === 3) over = '<p class="m-big">' + Math.round(bands.reduce(function (a, b) { return a + b; }, 0) * 10 / 3) + '<small>perkiraan skor total TOEFL ITP (310–677)</small></p>';
     else if (pct != null) over = '<p class="m-big">' + pct + '%<small>jawaban benar di soal yang dinilai otomatis</small></p>';
     var R = get('sg_ms_' + code, {}); R[S.id] = over ? plain(over).replace(/(\d+%?)(.*)/, '$1') : 'selesai'; set('sg_ms_' + code, R);
     st.secs.forEach(function (k) {
-      var s = S.sections[k], n = 1; h += '<details class="m-rv"><summary>' + esc(s.t) + '</summary>';
+      var s = S.sections[k], n = 1; h += '<details class="m-rv" data-sec="' + k + '"><summary>' + esc(s.t) + '</summary>';
       s.groups.forEach(function (g, j) {
         if (g.p) h += '<details class="m-trn"><summary>Teks bacaan</summary><div class="m-pass">' + g.p + '</div></details>'; if (g.au) h += '<details class="m-trn"><summary>Teks audio</summary>' + script(g.au) + '</details>';
         g.items.forEach(function (q, i) {
           if (q.k === 'in') return; var a = st.a[k + '_' + j + '_' + i] || {}; h += '<div class="m-ri"><div class="m-q"><span class="n">' + n + '</span><div>' + (q.q || q.w || '') + '</div></div>'; n += qOf(q);
-          if (q.k === 'mc') h += '<p class="small">Jawabanmu: ' + (a.v != null ? LET[a.v] + '. ' + q.o[a.v] : 'kosong') + '</p>'; else if (q.k === 'wr') h += '<p class="small">Tulisanmu (' + words(a.v) + ' kata):</p><div class="m-mine">' + esc(a.v || 'kosong').replace(/\n/g, '<br>') + '</div>'; else if (q.k === 'sp') h += a.v ? (a.v.url ? '<audio controls src="' + a.v.url + '"></audio>' : '') + (a.v.text ? '<p class="m-tr"><b>Yang terdengar:</b> ' + esc(a.v.text) + '</p>' : '') : '<p class="small">Tidak dijawab.</p>'; else if (q.k === 'f' || q.k === 'dt') h += '<p class="small">Jawabanmu: ' + esc(a.v || 'kosong') + '</p>';
+          if (q.k === 'mc') h += '<p class="small">Jawabanmu: ' + (a.v != null ? LET[a.v] + '. ' + q.o[a.v] : 'kosong') + '</p>'; else if (q.k === 'wr') h += '<p class="small">Tulisanmu (' + words(a.v) + ' ' + unitW() + '):</p><div class="m-mine">' + esc(a.v || 'kosong').replace(/\n/g, '<br>') + '</div>'; else if (q.k === 'sp') h += a.v ? (a.v.url ? '<audio controls src="' + a.v.url + '"></audio>' : '') + (a.v.text ? '<p class="m-tr"><b>Yang terdengar:</b> ' + esc(a.v.text) + '</p>' : '') : '<p class="small">Tidak dijawab.</p>'; else if (q.k === 'f' || q.k === 'dt') h += '<p class="small">Jawabanmu: ' + esc(a.v || 'kosong') + '</p>';
           h += '<div class="m-fb">' + feedback(q, { v: a.v }) + '</div></div>';
         });
       }); h += '</details>';
     });
-    app.innerHTML = '<a class="crumb" href="#' + code + '/sim">← Simulator</a><h1 class="m-h1">Hasil: ' + esc(S.t) + '</h1>' + over + '<div class="m-scr"><table class="m-tb"><tr><th>Bagian</th><th>Benar</th><th>' + (bands.length ? 'Perkiraan skor' : 'Persentase') + '</th></tr>' + sum.join('') + '</table></div><p class="small">' + (S.rn || 'Ini nilai latihan, bukan skor resmi. Writing dan speaking dibandingkan dengan contoh jawaban dan daftar periksa.') + '</p>' + pv(S.sections.some(function (s) { return /writ|speak/i.test(s.t); }) ? 'speaking' : 'any', 3) + '<h2 class="sec">Pembahasan</h2>' + h + '<div class="ans m-go"><button class="btn" id="ag">Ulangi simulasi</button><a class="btn ghost" href="#' + code + '">Kembali ke pelajaran</a></div>';
+    app.innerHTML = crumb() + '<h1 class="m-h1">Hasil: ' + esc(S.t) + '</h1>' + (pts.length ? '<div id="mpt" aria-live="polite"></div>' : over) + '<div class="m-scr"><table class="m-tb"><tr><th>Bagian</th><th>Benar</th><th>' + (pts.length ? 'Poin' : bands.length ? 'Perkiraan skor' : 'Persentase') + '</th></tr>' + sum.join('') + '</table></div><p class="small">' + (S.rn || 'Ini nilai latihan, bukan skor resmi. Writing dan speaking dibandingkan dengan contoh jawaban dan daftar periksa.') + '</p>' + pv(S.sections.some(function (s) { return /writ|speak/i.test(s.t); }) ? 'speaking' : 'any', 3) + '<h2 class="sec">Pembahasan</h2>' + h + '<div class="ans m-go"><button class="btn" id="ag">Ulangi simulasi</button><a class="btn ghost" href="#' + code + '">Kembali ke pelajaran</a></div>';
     $('#ag').onclick = function () { sim(B.sims.indexOf(S)); }; window.scrollTo(0, 0);
+    if (LG) $$('.m-pass,.m-ri .m-q>div,.m-model,.m-trn p').forEach(function (x) { x.lang = LG; if (LG === 'ar') x.dir = 'auto'; });
+    if (pts.length) { app.addEventListener('change', function (e) { if (e.target.closest('.m-cl')) points(); }); points(); }
+    // points per part: automatic for listening and reading; writing and speaking come from the self-check list (half of the part when it also has automatic questions)
+    function points() {
+      if (!$('#mpt')) return; var sumP = 0, of = 0, low = [], open = 0, P = S.pass;
+      pts.forEach(function (p) {
+        var v = p.at; if (p.self) { var bx = $$('.m-rv[data-sec="' + p.k + '"] .m-cl input'), on = bx.filter(function (x) { return x.checked; }).length; if (!on) open++; v += bx.length ? on / bx.length * p.max * (p.m ? .5 : 1) : 0; }
+        v = Math.round(v * 10) / 10; sumP += v; of += p.max; if (P && v < p.min) low.push(p.t);
+        var c = $('[data-pt="' + p.k + '"]'); if (c) c.innerHTML = '<b>' + String(v).replace('.', ',') + '</b> / ' + p.max + (p.self ? ' <small>nilai sendiri</small>' : '');
+      });
+      sumP = Math.round(sumP * 10) / 10; var full = st.secs.length === S.sections.length, need = P && full ? P.total : 0, ok = need && sumP >= need && !low.length;
+      $('#mpt').innerHTML = '<p class="m-big">' + String(sumP).replace('.', ',') + '<small>dari ' + of + ' poin' + (need ? ' · batas lulus ' + P.total + (P.min ? ', minimal ' + P.min + ' per bagian' : low.length ? ', ada nilai minimum per bagian' : '') : '') + '</small></p>' +
+        (open ? '<p class="msg">Bagian menulis atau berbicara belum dinilai. Buka pembahasannya di bawah, bandingkan dengan contoh jawaban, lalu centang daftar periksa. Poinnya langsung dihitung.</p>' : need ? '<p class="msg">' + (ok ? 'Di latihan ini nilaimu mencapai batas lulus.' : 'Nilaimu belum mencapai batas lulus' + (low.length ? '. Yang masih di bawah minimum: ' + low.map(esc).join(', ') : '') + '.') + '</p>' : '');
+      if (full) { var R2 = get('sg_ms_' + code, {}); R2[S.id] = String(sumP).replace('.', ',') + ' dari ' + of; set('sg_ms_' + code, R2); }
+    }
   }
 
   // ---------- interview simulator ----------
@@ -371,9 +391,14 @@
   }
 
   window.SG_MANDIRI = {
+    /** real-exam simulations of a language level: '#fr1/sim', '#fr1/s/0' */
+    exam: function (root, book, path, helpers) {
+      stop(); app = root; B = { code: book.code, title: book.title, sims: book.sims || [], modules: [] }; E = {}; code = book.code; H = helpers; document.title = 'Simulasi ujian · ' + B.title; window.scrollTo(0, 0);
+      LG = (B.sims[0] || {}).lang || ''; var m = path.match(/^s\/(\d+)$/); if (m) sim(+m[1]); else simList();
+    },
     stop: stop,
     open: function (root, book, info, path, helpers) {
-      stop(); app = root; B = book; E = info; code = book.code; H = helpers; document.title = B.title + ' · salahgrammar'; window.scrollTo(0, 0);
+      LG = ''; stop(); app = root; B = book; E = info; code = book.code; H = helpers; document.title = B.title + ' · salahgrammar'; window.scrollTo(0, 0);
       moveProgress();
       var m; if ((m = (path || '').match(/^l\/(\d+)$/))) return lesson(+m[1]); if ((m = (path || '').match(/^s\/(\d+)$/))) return sim(+m[1]); if (path === 'sim') return simList(); home();
     }
