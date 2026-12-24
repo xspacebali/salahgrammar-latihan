@@ -60,7 +60,7 @@
   applyPref();
 
   var mem = {};   // book code -> content
-  var CONTENT_V = 6;   // raise when the book content changes: buyers' browsers then download it again
+  var CONTENT_V = 7;   // raise when the book content changes: buyers' browsers then download it again
   function access(code) {
     var a = lsGet('sg_acc_' + code, null), m = a ? null : master();
     return a || (m ? { code: m.code, master: 1, checked: (m.seen || {})[code], v: (m.ver || {})[code] } : null);
@@ -166,7 +166,7 @@
   function closePop() { [].forEach.call(document.querySelectorAll('dialog.buy'), function (x) { x.remove(); }); }
   function buyPop(code, path) {
     var info = bookInfo(code), LG = langOf(code), pack = (window.SG_PACK || {})[code.slice(0, 2)], n = (String(path || '').match(/^(?:buku\/)?([1-9]\d*)/) || [])[1]; closePop();
-    var what = n ? 'Pelajaran ' + n : path === 'sim' && simNames(code) ? 'Simulasi ' + esc(simNames(code)) : /ujian|harian/.test(path) ? 'Bagian ujian ini' : path === 'pdf' ? 'Buku PDF' : 'Bagian ini';
+    var what = n ? 'Pelajaran ' + n : path === 'sim' && simNames(code) ? 'Simulasi ' + esc(simNames(code)) : path === 'soal' ? 'Bank soal' : /ujian|harian/.test(path) ? 'Bagian ujian ini' : path === 'pdf' ? 'Buku PDF' : 'Bagian ini';
     var d = el('<dialog id="buy" class="buy" aria-labelledby="buy-t"><button type="button" class="buy-x" aria-label="Tutup">×</button><h2 id="buy-t">Perlu kode akses</h2><p>' + what + ' ada di <b>' + esc(info.title) + '</b>. Kamu perlu membeli kode akses untuk melanjutkan belajar. Langsung beli di sini:</p>' +
       '<a class="buy-o main" href="' + buyUrl(code) + '" target="_blank" rel="noopener"><span><b>' + esc(info.title) + '</b><small>60 pelajaran dengan audio, latihan, ujian, dan buku PDF untuk dibaca offline. Akses 30 hari.</small>' + (simNames(code) ? '<small><b>Termasuk simulasi ujian:</b> ' + esc(simNames(code)) + '.</small>' : '') + '</span><strong>Rp 110.000</strong></a>' +
       (pack ? '<a class="buy-o" href="' + pack + '" target="_blank" rel="noopener"><span><b>Paket 3 level ' + esc(LG.lang) + '</b><small>Satu kode untuk Dasar, Menengah, dan Lanjut. Akses 30 hari.</small>' + (simNames(code.slice(0, 2) + '3') ? '<small><b>Termasuk simulasi ujian di akhir level Lanjut:</b> ' + esc(simNames(code.slice(0, 2) + '3')) + '.</small>' : '') + '</span><strong>Rp 297.000</strong></a>' : '') +
@@ -218,6 +218,7 @@
     if ((m = h.match(/^([a-z]{2}\d)\/buku(?:\/(\d+))?$/))) return readPage(m[1], +m[2] || 0);
     if ((m = h.match(/^([a-z]{2}\d)\/(?:harian|workout)$/)) && bookInfo(m[1])) return dailyPage(m[1]);
     if ((m = h.match(/^([a-z]{2}\d)\/(sim|s\/\d+)$/)) && bookInfo(m[1]) && simNames(m[1])) return simPage(m[1], m[2]);
+    if ((m = h.match(/^([a-z]{2}\d)\/(soal|b\/\d+)$/)) && bookInfo(m[1]) && bankN(m[1])) return simPage(m[1], m[2], true);
     if ((m = h.match(/^([a-z]{2})[12]\/sim$/)) && simNames(m[1] + '3')) { location.replace('#' + m[1] + '3/sim'); return; }   // simulations are at the end of Lanjut
     if ((m = h.match(/^([a-z]{2}\d)\/ujian\/([1-6]|akhir)$/)) && bookInfo(m[1])) return unitExam(m[1], m[2]);
     if ((m = h.match(/^([a-z]{2}\d)\/(\d+)\/(latihan|ujian)$/)) && +m[2] && bookInfo(m[1])) return (m[3] === 'ujian' ? lessonExam : exercisePage)(m[1], +m[2]);
@@ -355,11 +356,12 @@
   /** the frame around reading, exercises and exam: contents of all three levels on the left (behind a button on phones), path on top. */
   function simNames(code) { var x = (window.SG_UJIAN || {})[code]; return x ? andList(x.map(function (e) { return e.t; })) : ''; }
   function andList(x) { return x.length < 2 ? x.join('') : x.slice(0, -1).join(', ') + (x.length > 2 ? ',' : '') + ' dan ' + x[x.length - 1]; }
-  function simPage(code, path) {
+  function bankN(code) { return (window.SG_BANK || {})[code] || 0; }   // number of questions in the question bank of a level
+  function simPage(code, path, bank) {
     app.innerHTML = '<p class="small">Memuat…</p>';
     loadBook(code).then(function (B) {
-      if (B.sample || !B.sims) return lockedPage(code, 'sim');
-      SG_MANDIRI.exam(app, { code: code, title: B.title, sims: B.sims }, path, { base: BASE });
+      var X = bank ? B.bank : B.sims; if (B.sample || !X) return lockedPage(code, bank ? 'soal' : 'sim');
+      SG_MANDIRI.exam(app, { code: code, title: B.title, sims: X, bank: bank }, path, { base: BASE });
     }).catch(function () { app.innerHTML = '<p class="msg err">Tidak bisa memuat simulasi. Periksa koneksi internet, lalu coba lagi.</p>'; });
   }
   function sideUnits(code, O, L, cur) {
@@ -592,6 +594,7 @@
     return '<div class="ways menu">' +
       (full ? mb ? row('', 'Unduh buku PDF', 'Baca offline, tanpa internet.', '<span data-lbl>Unduh, ' + mb + '</span>', '', ' data-pdf') : '' : row('', 'Unduh buku PDF', 'Baca offline, tanpa internet.', 'Perlu kode', '', ' data-need="' + code + '"')) +
       row(x.href, x.act, x.sub, 'Buka →', 'main') +
+      (bankN(code) ? row('#' + code + '/soal', 'Bank soal', bankN(code) + ' soal dengan pembahasan: tata bahasa, membaca, menulis, dan berbicara.', full ? 'Buka' : 'Perlu kode') : '') +
       row('#' + code + '/ujian/akhir', 'Ujian akhir', '50 soal dari semua unit, 45 menit.', !full ? 'Perlu kode' : fa ? 'Nilai terbaik ' + fa : 'Mulai') +
       row('#' + code + '/hasil', 'Hasil ujian', 'Semua nilai ujianmu.', full ? 'Lihat' : 'Perlu kode') + '</div>';
   }

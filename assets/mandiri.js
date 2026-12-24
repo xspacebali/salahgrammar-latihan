@@ -103,15 +103,17 @@
     });
     app.innerHTML = h + '</div>' + simCards() + pv('any', n); H.wirePdf(B);
   }
+  var BK = false;   // question bank of a language level (same player, other addresses and words)
   function simCards() {
     var R = get('sg_ms_' + code, {});
+    if (BK) return '<h1 class="m-h1">Bank soal</h1><p class="m-lead">Latihan gabungan dari seluruh level ini. Pembahasan langsung muncul setelah kamu menjawab.</p><div class="m-sims">' + B.sims.map(function (S, i) { var r = R[S.id]; return '<a class="m-sim ex" href="#' + code + '/b/' + i + '"><span class="tag">' + S.sections.reduce(function (a, s) { return a + count(s); }, 0) + ' soal</span><b>' + esc(S.t) + '</b><p>' + esc(S.sub) + '</p>' + (r ? '<small>Terakhir: ' + esc(r) + '</small>' : '') + '</a>'; }).join('') + '</div>';
     return '<h2 class="sec first" id="m-sim">' + (LG ? 'Simulasi ujian' : 'Simulator') + '</h2><div class="m-sims">' + B.sims.map(function (S, i) {
       var r = R[S.id], iv = S.kind === 'iv';
       return '<a class="m-sim ' + (iv ? 'iv' : 'ex') + '" href="#' + code + '/s/' + i + '"><span class="tag">' + (iv ? 'Simulasi interview' : 'Simulasi ujian') + '</span><b>' + esc(S.t) + '</b><p>' + esc(S.sub) + '</p><small>' + (iv ? (S.n || S.qs.length) + ' pertanyaan, dijawab dengan suara' : 'Sekitar ' + mins(S) + ' menit') + (r ? ' · terakhir: ' + esc(r) : '') + '</small></a>';
     }).join('') + '</div>';
   }
   function mins(S) { return S.mins || S.sections.reduce(function (a, s) { return a + (s.mins || 0); }, 0); }
-  function crumb() { return LG && B.sims.length === 1 ? '<a class="crumb" href="#' + code + '">← ' + esc(B.title) + '</a>' : '<a class="crumb" href="#' + code + '/sim">← ' + (LG ? 'Simulasi ujian' : 'Simulator') + '</a>'; }
+  function crumb() { if (BK) return '<a class="crumb" href="#' + code + (B.sims.length === 1 ? '">← ' + esc(B.title) : '/soal">← Bank soal') + '</a>'; return LG && B.sims.length === 1 ? '<a class="crumb" href="#' + code + '">← ' + esc(B.title) + '</a>' : '<a class="crumb" href="#' + code + '/sim">← ' + (LG ? 'Simulasi ujian' : 'Simulator') + '</a>'; }
   function simList() { LG = (B.sims[0] || {}).lang || ''; if (LG && B.sims.length === 1) return sim(0); app.innerHTML = '<a class="crumb" href="#' + code + '">← ' + esc(B.title) + '</a>' + simCards() + pv('speaking'); }
 
   // ---------- lesson ----------
@@ -262,7 +264,7 @@
 
   // ---------- exam simulator ----------
   function sim(i) {
-    var S = B.sims[i]; if (!S) return simList(); LG = S.lang || ''; document.title = S.t + ' · ' + B.title;
+    var S = B.sims[i]; if (!S) return simList(); LG = S.lang || ''; document.title = S.t + ' · ' + B.title; if (BK) return bankStart(S, i);
     if (S.kind === 'iv') return interviewStart(S, i);
     var K = 'sg_mr_' + code + '_' + S.id, sv = get(K, null);
     app.innerHTML = crumb() + '<h1 class="m-h1">' + esc(S.t) + '</h1><p class="m-lead">' + esc(S.sub) + '</p>' + (S.note ? '<div class="m-tip">' + S.note + '</div>' : '') +
@@ -271,6 +273,13 @@
       '<details class="m-sec"><summary>Kerjakan satu bagian saja</summary><div class="ans">' + S.sections.map(function (s, j) { return '<button class="btn sm ghost" data-one="' + j + '">' + esc(s.t) + '</button>'; }).join('') + '</div></details><p class="small">Siapkan headset. Untuk bagian speaking, izinkan browser memakai mikrofon. Rekaman hanya ada di perangkatmu dan tidak dikirim ke mana pun.</p>';
     $$('[data-go]').forEach(function (b) { b.onclick = function () { var m = b.dataset.go; if (m !== 'r') set(K, null); run(S, i, m === 'r' ? sv : { m: m, s: 0, g: 0, a: {}, secs: S.sections.map(function (x, j) { return j; }) }, K); }; });
     $$('[data-one]').forEach(function (b) { b.onclick = function () { set(K, null); run(S, i, { m: 'x', s: 0, g: 0, a: {}, secs: [+b.dataset.one] }, K); }; });
+  }
+  function bankStart(S, i) {
+    var K = 'sg_mr_' + code + '_' + S.id, sv = get(K, null);
+    app.innerHTML = crumb() + '<h1 class="m-h1">' + esc(S.t) + '</h1><p class="m-lead">' + esc(S.sub) + '</p>' + (S.note ? '<div class="m-tip">' + S.note + '</div>' : '') + (sv ? '<div class="ans m-go"><button class="btn" id="bgo">Lanjutkan: ' + esc((S.sections[sv.secs[sv.s]] || S.sections[0]).t) + '</button></div>' : '') +
+      '<div class="ways menu">' + S.sections.map(function (s, j) { return '<button type="button" class="way" data-b="' + j + '"><span class="t"><b>' + esc(s.t) + '</b><small>' + count(s) + ' soal</small></span><span class="go">Mulai →</span></button>'; }).join('') + '</div><p class="small">Tanpa batas waktu. Kerjakan satu bagian sampai selesai, lalu ulangi soal yang salah besok.</p>';
+    $$('[data-b]').forEach(function (b) { b.onclick = function () { set(K, null); run(S, i, { m: 'l', s: 0, g: 0, a: {}, secs: [+b.dataset.b] }, K); }; });
+    if (sv) $('#bgo').onclick = function () { run(S, i, sv, K); };
   }
   function qOf(it) { return it.k === 'in' ? 0 : /^(cw|dd|bk)$/.test(it.k) ? key(it).length : it.k === 'mm' && it.n2 ? it.a.length : 1; }
   function count(s) { return s.groups.reduce(function (a, g) { return a + g.items.reduce(function (x, y) { return x + qOf(y); }, 0); }, 0); }
@@ -290,7 +299,7 @@
     function paint() {
       snd.pause(); if (window.speechSynthesis) speechSynthesis.cancel(); if (rec) { rec.cancel(); rec = null; }
       var s = sec(), g = s.groups[st.g], n = numBefore(), sid = st.secs[st.s] + '_' + st.g + '_', last = st.g === s.groups.length - 1, two = !!g.p;
-      app.innerHTML = '<div class="m-xb"><div><b>' + esc(s.t) + '</b><small>' + esc(S.t) + (learn ? ' · mode latihan' : '') + '</small></div>' + (s.mins && !learn ? '<span id="mclk">' + mmss(st.left == null ? s.mins * 60 : st.left) + '</span>' : '') + '<button class="btn sm ghost" id="mend">' + (st.s < st.secs.length - 1 ? 'Akhiri bagian' : 'Akhiri') + '</button></div>' +
+      app.innerHTML = '<div class="m-xb"><div><b>' + esc(s.t) + '</b><small>' + esc(S.t) + (learn && !BK ? ' · mode latihan' : '') + '</small></div>' + (s.mins && !learn ? '<span id="mclk">' + mmss(st.left == null ? s.mins * 60 : st.left) + '</span>' : '') + '<button class="btn sm ghost" id="mend">' + (st.s < st.secs.length - 1 ? 'Akhiri bagian' : 'Akhiri') + '</button></div>' +
         '<div class="m-gr' + (two ? ' two' : '') + '">' + (g.h || g.au ? '<div class="m-gh">' + (g.h || '') + (g.au ? auBtn(g, '', learn) : '') + (g.au && learn ? '<details class="m-trn"><summary>Teks audio</summary>' + script(g.au) + '</details>' : '') + '</div>' : '') + (two ? '<div class="m-pass">' + g.p + '</div>' : '') + '<div class="m-its">' +
         g.items.map(function (q, i) { var x = item(q, sid + i, q.k === 'in' ? 0 : n, learn); n += qOf(q); return x; }).join('') + '</div></div>' +
         '<nav class="m-nav">' + (st.g && !s.lin ? '<button class="btn ghost" id="mpv">Sebelumnya</button>' : '<span></span>') + '<span class="small">' + (st.g + 1) + ' / ' + s.groups.length + '</span><button class="btn" id="mnx">' + (last ? (st.s < st.secs.length - 1 ? 'Bagian berikutnya' : 'Selesai dan lihat hasil') : 'Berikutnya') + '</button></nav>' + (!s.lin && s.groups.length > 1 ? '<div class="m-dots">' + s.groups.map(function (x, j) { return '<button data-j="' + j + '" class="' + (j === st.g ? 'on' : answered(x, j) ? 'ok' : '') + '">' + (j + 1) + '</button>'; }).join('') + '</div>' : '');
@@ -301,11 +310,11 @@
       if ($('#mpv')) $('#mpv').onclick = function () { st.g--; save(); paint(); };
       $$('.m-dots button').forEach(function (b) { b.onclick = function () { st.g = +b.dataset.j; save(); paint(); }; });
       var end = $('#mend'); end.onclick = function () { if (end.dataset.s) return finSec(); end.dataset.s = 1; end.textContent = 'Yakin? Tekan lagi'; later(function () { end.dataset.s = ''; end.textContent = 'Akhiri'; }, 4000); };
-      if (LG) $$('.m-pass,.m-q>div,.m-op span,.m-od,.m-ta').forEach(function (x) { x.lang = LG; if (LG === 'ar') x.dir = 'auto'; });
+      if (LG) $$('.m-pass,.m-q>div,.m-op span,.m-od,.m-ta').forEach(function (x) { x.lang = LG; if (LG === 'ar') x.dir = /[a-z]/i.test(x.textContent.replace(/\([^)]*\)/g, '')) || !/[\u0600-\u06ff]/.test(x.textContent) ? 'ltr' : 'rtl'; });
       clock(); window.scrollTo(0, 0);
       if (g.secs && !learn) { var t = g.secs, bx = $('.m-xb'); bx.insertAdjacentHTML('beforeend', '<i class="m-tk" style="animation-duration:' + t + 's"></i>'); var here = st.g; later(function () { if (live === st && st.g === here && s === sec()) $('#mnx').click(); }, t * 1000); }
     }
-    between();
+    if (BK) paint(); else between();   // a question bank section starts at once
   }
   function band(tab, raw) { for (var i = 0; i < tab.length; i++) if (raw >= tab[i][0]) return tab[i][1]; return tab[tab.length - 1][1]; }
   function result(S, st) {
@@ -331,9 +340,9 @@
         });
       }); h += '</details>';
     });
-    app.innerHTML = crumb() + '<h1 class="m-h1">Hasil: ' + esc(S.t) + '</h1>' + (pts.length ? '<div id="mpt" aria-live="polite"></div>' : over) + '<div class="m-scr"><table class="m-tb"><tr><th>Bagian</th><th>Benar</th><th>' + (pts.length ? 'Poin' : bands.length ? 'Perkiraan skor' : 'Persentase') + '</th></tr>' + sum.join('') + '</table></div><p class="small">' + (S.rn || 'Ini nilai latihan, bukan skor resmi. Writing dan speaking dibandingkan dengan contoh jawaban dan daftar periksa.') + '</p>' + pv(S.sections.some(function (s) { return /writ|speak/i.test(s.t); }) ? 'speaking' : 'any', 3) + '<h2 class="sec">Pembahasan</h2>' + h + '<div class="ans m-go"><button class="btn" id="ag">Ulangi simulasi</button><a class="btn ghost" href="#' + code + '">Kembali ke pelajaran</a></div>';
+    app.innerHTML = crumb() + '<h1 class="m-h1">Hasil: ' + esc(S.t) + '</h1>' + (pts.length ? '<div id="mpt" aria-live="polite"></div>' : over) + '<div class="m-scr"><table class="m-tb"><tr><th>Bagian</th><th>Benar</th><th>' + (pts.length ? 'Poin' : bands.length ? 'Perkiraan skor' : 'Persentase') + '</th></tr>' + sum.join('') + '</table></div><p class="small">' + (S.rn || 'Ini nilai latihan, bukan skor resmi. Writing dan speaking dibandingkan dengan contoh jawaban dan daftar periksa.') + '</p>' + pv(S.sections.some(function (s) { return /writ|speak/i.test(s.t); }) ? 'speaking' : 'any', 3) + '<h2 class="sec">Pembahasan</h2>' + h + '<div class="ans m-go"><button class="btn" id="ag">' + (BK ? 'Pilih bagian lain' : 'Ulangi simulasi') + '</button><a class="btn ghost" href="#' + code + '">Kembali ke pelajaran</a></div>';
     $('#ag').onclick = function () { sim(B.sims.indexOf(S)); }; window.scrollTo(0, 0);
-    if (LG) $$('.m-pass,.m-ri .m-q>div,.m-model,.m-trn p').forEach(function (x) { x.lang = LG; if (LG === 'ar') x.dir = 'auto'; });
+    if (LG) $$('.m-pass,.m-ri .m-q>div,.m-model,.m-trn p').forEach(function (x) { x.lang = LG; if (LG === 'ar') x.dir = /[a-z]/i.test(x.textContent.replace(/\([^)]*\)/g, '')) || !/[\u0600-\u06ff]/.test(x.textContent) ? 'ltr' : 'rtl'; });
     if (pts.length) { app.addEventListener('change', function (e) { if (e.target.closest('.m-cl')) points(); }); points(); }
     // points per part: automatic for listening and reading; writing and speaking come from the self-check list (half of the part when it also has automatic questions)
     function points() {
@@ -393,12 +402,12 @@
   window.SG_MANDIRI = {
     /** real-exam simulations of a language level: '#fr1/sim', '#fr1/s/0' */
     exam: function (root, book, path, helpers) {
-      stop(); app = root; B = { code: book.code, title: book.title, sims: book.sims || [], modules: [] }; E = {}; code = book.code; H = helpers; document.title = 'Simulasi ujian · ' + B.title; window.scrollTo(0, 0);
-      LG = (B.sims[0] || {}).lang || ''; var m = path.match(/^s\/(\d+)$/); if (m) sim(+m[1]); else simList();
+      stop(); BK = !!book.bank; app = root; B = { code: book.code, title: book.title, sims: book.sims || [], modules: [] }; E = {}; code = book.code; H = helpers; document.title = (BK ? 'Bank soal · ' : 'Simulasi ujian · ') + B.title; window.scrollTo(0, 0);
+      LG = (B.sims[0] || {}).lang || ''; var m = path.match(/^[sb]\/(\d+)$/); if (m) sim(+m[1]); else simList();
     },
     stop: stop,
     open: function (root, book, info, path, helpers) {
-      LG = ''; stop(); app = root; B = book; E = info; code = book.code; H = helpers; document.title = B.title + ' · salahgrammar'; window.scrollTo(0, 0);
+      LG = ''; BK = false; stop(); app = root; B = book; E = info; code = book.code; H = helpers; document.title = B.title + ' · salahgrammar'; window.scrollTo(0, 0);
       moveProgress();
       var m; if ((m = (path || '').match(/^l\/(\d+)$/))) return lesson(+m[1]); if ((m = (path || '').match(/^s\/(\d+)$/))) return sim(+m[1]); if (path === 'sim') return simList(); home();
     }
